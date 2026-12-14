@@ -54,13 +54,10 @@ For private paid courses or protected video, use a proper video provider with si
 - Add rate limiting, email verification, roles, audit logs and cloud object storage before a large public launch.
 - Admin account is provisioned on first start. To change credentials after first start, update the user password in a controlled admin migration/script; changing `.env` alone will not overwrite an existing account.
 
-## 6. Deploy publicly
-This ZIP is source code, not a public hosted URL. Deploy it to a Python-capable host (Render, Railway, Fly.io, VPS, etc.) with:
-- Build command: `pip install -r requirements.txt`
-- Start command: `gunicorn 'app:create_app()'` is not supported by this factory syntax as written; use `gunicorn 'run:app'` after adjusting `run.py` for production import, or set the host start command to `gunicorn run:app`.
-- Environment variables: `SECRET_KEY`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and production `DATABASE_URL`.
-- Persistent disk/object storage for uploaded files. Ephemeral filesystems may erase uploads during redeploy.
-- A managed PostgreSQL database for production.
+## 6. Deploy publicly with Render
+The repository includes a `render.yaml` Blueprint for a persistent Render deployment. In the Render Dashboard, create a new Blueprint and select this GitHub repository. During setup, provide a unique `ADMIN_USERNAME` and strong `ADMIN_PASSWORD`; Render generates `SECRET_KEY` and provisions PostgreSQL plus a persistent disk for uploads. Persistent services and storage may incur charges; review the plan and pricing shown by Render before confirming.
+
+The service uses `gunicorn run:app`. The PostgreSQL database stores content records, and the mounted disk stores uploaded materials across deploys. The admin account is created on first startup; changing the environment credentials later does not replace an existing account.
 
 Before public launch, configure domain + HTTPS, backups, privacy policy, terms, copyright permissions for uploaded material, and test uploads on the chosen host.
 

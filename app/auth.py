@@ -8,6 +8,11 @@ from .models import Student, User
 
 auth_bp = Blueprint("auth", __name__)
 
+def authenticated_landing_url():
+    if current_user.is_admin:
+        return url_for("admin.dashboard")
+    return url_for("auth.student_dashboard")
+
 def firebase_web_config():
     return {
         "apiKey": current_app.config["FIREBASE_API_KEY"],
@@ -16,8 +21,16 @@ def firebase_web_config():
         "appId": current_app.config["FIREBASE_APP_ID"],
     }
 
+@auth_bp.route("/portal")
+def portal():
+    if current_user.is_authenticated:
+        return redirect(authenticated_landing_url())
+    return render_template("portal.html")
+
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
+    if current_user.is_authenticated:
+        return redirect(authenticated_landing_url())
     if request.method == "POST":
         user = User.query.filter_by(username=request.form.get("username", "").strip()).first()
         if user and user.check_password(request.form.get("password", "")):
@@ -34,12 +47,12 @@ def logout():
         abort(403)
     logout_user()
     flash("तुम्ही लॉगआउट झाला आहात.", "info")
-    return redirect(url_for("main.home"))
+    return redirect(url_for("auth.portal"))
 
 @auth_bp.route("/student-login")
 def student_login():
-    if current_user.is_authenticated and current_user.is_student:
-        return redirect(url_for("auth.student_dashboard"))
+    if current_user.is_authenticated:
+        return redirect(authenticated_landing_url())
     config = firebase_web_config()
     firebase_configured = all(config.values()) and bool(
         current_app.config["FIREBASE_SERVICE_ACCOUNT_JSON"]
@@ -119,4 +132,4 @@ def student_logout():
     if not current_user.is_student:
         abort(403)
     logout_user()
-    return redirect(url_for("main.home"))
+    return redirect(url_for("auth.portal"))

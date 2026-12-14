@@ -29,8 +29,9 @@ Open `http://127.0.0.1:5000` in your browser.
 **First-run admin credentials:** values from `.env`. If you do not create `.env`, the development fallback is `admin` / `ChangeMe123!`. Change this immediately; never deploy with the fallback.
 
 ## 3. Admin panel
-- Visit `/account/login`.
-- Sign in using the admin credentials from `.env`.
+- Visitors first arrive at `/account/portal`, where they choose student or admin access.
+- Sign in at `/account/login` using the admin credentials from `.env`.
+- Successful admin login opens the admin dashboard; invalid credentials do not grant student access.
 - `/admin` lets you upload PDFs/documents, publish recorded lecture links, publish live/upcoming stream links, and create notices.
 - Content is saved in `gyandeep.db`; uploaded files are saved in `uploads/materials`.
 
@@ -70,9 +71,9 @@ Student self-registration uses Firebase Authentication with Email/Password and G
 3. Register a Web App and add its `FIREBASE_API_KEY` and `FIREBASE_APP_ID` to the Render service environment. `FIREBASE_PROJECT_ID` and `FIREBASE_AUTH_DOMAIN` are already set by the Render Blueprint.
 4. Create a Firebase service-account key and set its complete JSON as the Render secret `FIREBASE_SERVICE_ACCOUNT_JSON`. Never commit this key or send it in chat.
 
-Email/password students must verify their email before they can access the student portal. Students sign in at `/account/student-login`; this account is separate from the admin login. Firebase ID tokens are verified by the Flask server, and student sessions are not allowed to use admin tools.
+Email/password students must verify their email before they can access the student portal. Students sign in at `/account/student-login`; successful student login opens the student dashboard, and this account is separate from the admin login. All learning pages require an authenticated student or admin. Firebase ID tokens are verified by the Flask server, and student sessions are not allowed to use admin tools.
 
 ## 8. Current scope / next development phase
-Included: public multi-page website, responsive navigation, exam directory, study-material library, file uploads, lecture/stream URL publishing, notices, admin login and delete controls, Firebase student registration/login, and a student landing page.
+Included: authenticated multi-page website, role-based sign-in portal, responsive navigation, exam directory, study-material library, file uploads, lecture/stream URL publishing, notices, admin login and delete controls, Firebase student registration/login, and student/admin landing pages.
 
 Not yet included: student-specific progress dashboards, online exam engine/scoring, payment gateway, push notifications, direct live video hosting, analytics, multi-role admin, and in-browser video upload/stream transcoding. These need a separate implementation and hosting/provider choices.

@@ -4,6 +4,6 @@ from flask_wtf.csrf import CSRFProtect
 
 db = SQLAlchemy()
 login_manager = LoginManager()
-login_manager.login_view = "auth.login"
+login_manager.login_view = "auth.portal"
 login_manager.login_message = "कृपया पुढे जाण्यासाठी लॉगिन करा."
 csrf = CSRFProtect()

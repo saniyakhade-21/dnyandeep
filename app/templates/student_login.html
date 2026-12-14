@@ -21,6 +21,7 @@
     {% else %}
       <div class="flash danger" role="alert">विद्यार्थी लॉगिन सुरू करण्यासाठी Firebase Web App config आणि server-side verification secret Render मध्ये सेट करणे आवश्यक आहे.</div>
     {% endif %}
+    <p class="auth-switch"><a href="{{ url_for('auth.portal') }}">प्रवेश पर्यायांकडे परत जा</a> · <a href="{{ url_for('auth.login') }}">Admin Login</a></p>
   </div>
 </section>
 {% endblock %}

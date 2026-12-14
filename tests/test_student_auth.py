@@ -50,6 +50,7 @@ class StudentAuthenticationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json["redirect_url"], "/account/student")
         self.assertEqual(self.client.get("/account/student").status_code, 200)
+        self.assertEqual(self.client.get("/").status_code, 200)
         self.assertEqual(self.client.get("/admin/").status_code, 403)
 
         with self.app.app_context():
@@ -89,6 +90,45 @@ class StudentAuthenticationTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("Firebase Web App config", response.get_data(as_text=True))
+
+    def test_anonymous_visitors_start_at_the_role_selection_portal(self):
+        response = self.client.get("/")
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/account/portal", response.headers["Location"])
+        portal = self.client.get("/account/portal")
+        self.assertEqual(portal.status_code, 200)
+        self.assertIn("विद्यार्थी पोर्टल", portal.get_data(as_text=True))
+        self.assertIn("प्रशासक प्रवेश", portal.get_data(as_text=True))
+
+    def test_learning_pages_require_authentication(self):
+        for path in ("/exams", "/study-material", "/lectures", "/notices"):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 302)
+                self.assertIn("/account/portal", response.headers["Location"])
+
+    def test_admin_login_does_not_fall_through_to_student_access(self):
+        response = self.client.post(
+            "/account/login",
+            data={"username": "wrong-admin", "password": "wrong-password"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("चुकीचा", response.get_data(as_text=True))
+        self.assertEqual(self.client.get("/admin/").status_code, 302)
+        self.assertIn("/account/portal", self.client.get("/").headers["Location"])
+
+    def test_valid_admin_login_opens_admin_dashboard(self):
+        response = self.client.post(
+            "/account/login",
+            data={"username": "test-admin", "password": "test-admin-password"},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.headers["Location"].endswith("/admin/"))
+        self.assertEqual(self.client.get("/admin/").status_code, 200)
+        self.assertEqual(self.client.get("/account/student").status_code, 403)
 
 
 if __name__ == "__main__":

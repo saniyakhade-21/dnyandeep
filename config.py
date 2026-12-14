@@ -8,5 +8,16 @@ class Config:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     MAX_CONTENT_LENGTH = 500 * 1024 * 1024  # 500 MB upload cap; tune for your hosting
     UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", str(BASE_DIR / "uploads"))
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+    SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", "false").lower() == "true"
+    PERMANENT_SESSION_LIFETIME = 43200
+    FIREBASE_PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "dnyandeep-e7da0")
+    FIREBASE_AUTH_DOMAIN = os.getenv(
+        "FIREBASE_AUTH_DOMAIN", f"{FIREBASE_PROJECT_ID}.firebaseapp.com"
+    )
+    FIREBASE_API_KEY = os.getenv("FIREBASE_API_KEY", "")
+    FIREBASE_APP_ID = os.getenv("FIREBASE_APP_ID", "")
+    FIREBASE_SERVICE_ACCOUNT_JSON = os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON", "")
     ALLOWED_MATERIAL_EXTENSIONS = {"pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "zip", "txt"}
     ALLOWED_VIDEO_EXTENSIONS = {"mp4", "webm", "mov"}

@@ -63,7 +63,16 @@ The admin account is created on first startup; changing the environment credenti
 
 Before public launch, configure domain + HTTPS, backups, privacy policy, terms, copyright permissions for uploaded material, and test uploads on the chosen host.
 
-## 7. Current scope / next development phase
-Included: public multi-page website, responsive navigation, exam directory, study-material library, file uploads, lecture/stream URL publishing, notices, admin login and delete controls.
+## 7. Configure Firebase student login
+Student self-registration uses Firebase Authentication with Email/Password and Google providers. In Firebase project `dnyandeep-e7da0`:
+1. Enable Email/Password and Google under Authentication → Sign-in method.
+2. Add `gyandeep-education.onrender.com` under Authentication → Settings → Authorized domains.
+3. Register a Web App and add its `FIREBASE_API_KEY` and `FIREBASE_APP_ID` to the Render service environment. `FIREBASE_PROJECT_ID` and `FIREBASE_AUTH_DOMAIN` are already set by the Render Blueprint.
+4. Create a Firebase service-account key and set its complete JSON as the Render secret `FIREBASE_SERVICE_ACCOUNT_JSON`. Never commit this key or send it in chat.
 
-Not yet included: student registration, student-specific progress dashboards, online exam engine/scoring, payment gateway, push notifications, direct live video hosting, analytics, multi-role admin, and in-browser video upload/stream transcoding. These need a separate implementation and hosting/provider choices.
+Email/password students must verify their email before they can access the student portal. Students sign in at `/account/student-login`; this account is separate from the admin login. Firebase ID tokens are verified by the Flask server, and student sessions are not allowed to use admin tools.
+
+## 8. Current scope / next development phase
+Included: public multi-page website, responsive navigation, exam directory, study-material library, file uploads, lecture/stream URL publishing, notices, admin login and delete controls, Firebase student registration/login, and a student landing page.
+
+Not yet included: student-specific progress dashboards, online exam engine/scoring, payment gateway, push notifications, direct live video hosting, analytics, multi-role admin, and in-browser video upload/stream transcoding. These need a separate implementation and hosting/provider choices.

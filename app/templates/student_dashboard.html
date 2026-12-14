@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}विद्यार्थी डॅशबोर्ड | ज्ञानदीप{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <span class="eyebrow">STUDENT PORTAL</span>
+  <h1>नमस्कार{% if student.display_name %}, {{ student.display_name }}{% endif %}!</h1>
+  <p>{{ student.email }}</p>
+</section>
+<section class="section">
+  <div class="empty-state">
+    <b>तुमचा अभ्यास सुरू करा</b>
+    <p>लेक्चर्स आणि अभ्यास साहित्य पाहण्यासाठी खालील दुवे वापरा.</p>
+    <a class="btn btn-primary" href="{{ url_for('main.study_material') }}">अभ्यास साहित्य</a>
+    <a class="btn btn-outline" href="{{ url_for('main.lectures') }}">व्हिडिओ / लाईव्ह</a>
+    <form method="post" action="{{ url_for('auth.student_logout') }}" class="student-logout-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-light" type="submit">लॉगआउट</button>
+    </form>
+  </div>
+</section>
+<script id="firebase-web-config" type="application/json">{{ firebase_config|tojson }}</script>
+<script type="module" src="{{ url_for('static', filename='js/student-logout.js') }}"></script>
+{% endblock %}

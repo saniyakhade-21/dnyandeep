@@ -8,8 +8,35 @@ class User(UserMixin, db.Model):
     username = db.Column(db.String(80), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    @property
+    def is_admin(self):
+        return True
+
+    @property
+    def is_student(self):
+        return False
+
     def set_password(self, password): self.password_hash = generate_password_hash(password)
     def check_password(self, password): return check_password_hash(self.password_hash, password)
+
+class Student(UserMixin, db.Model):
+    uid = db.Column(db.String(128), primary_key=True)
+    email = db.Column(db.String(254), unique=True, nullable=False)
+    display_name = db.Column(db.String(160), nullable=False, default="")
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    last_login_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    @property
+    def is_admin(self):
+        return False
+
+    @property
+    def is_student(self):
+        return True
+
+    def get_id(self):
+        return f"student:{self.uid}"
 
 class Material(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -37,4 +64,9 @@ class Notice(db.Model):
 
 @login_manager.user_loader
 def load_user(user_id):
-    return db.session.get(User, int(user_id))
+    if user_id.startswith("student:"):
+        return db.session.get(Student, user_id.removeprefix("student:"))
+    try:
+        return db.session.get(User, int(user_id))
+    except ValueError:
+        return None

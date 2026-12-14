@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}विद्यार्थी लॉगिन | ज्ञानदीप{% endblock %}
+{% block content %}
+<section class="login-wrap">
+  <div class="login-card">
+    <span class="eyebrow">STUDENT ACCESS</span>
+    <h1>विद्यार्थी लॉगिन</h1>
+    <p>अभ्यास मंचात प्रवेश करण्यासाठी लॉगिन करा किंवा नवीन खाते तयार करा.</p>
+    {% if firebase_configured %}
+      <form id="student-email-form">
+        <label>ईमेल<input id="student-email" type="email" autocomplete="email" required></label>
+        <label>पासवर्ड<input id="student-password" type="password" autocomplete="current-password" minlength="8" required></label>
+        <button class="btn btn-primary full" type="submit">ईमेलने लॉगिन करा</button>
+      </form>
+      <button class="btn btn-outline full" id="student-register" type="button">नवीन विद्यार्थी खाते तयार करा</button>
+      <button class="btn btn-outline full" id="student-google" type="button">Google ने पुढे जा</button>
+      <input id="student-csrf-token" type="hidden" value="{{ csrf_token() }}">
+      <div id="student-auth-status" class="student-auth-status" role="status" aria-live="polite"></div>
+      <script id="firebase-web-config" type="application/json">{{ firebase_config|tojson }}</script>
+      <script type="module" src="{{ url_for('static', filename='js/student-auth.js') }}"></script>
+    {% else %}
+      <div class="flash danger" role="alert">विद्यार्थी लॉगिन सुरू करण्यासाठी Firebase Web App config आणि server-side verification secret Render मध्ये सेट करणे आवश्यक आहे.</div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

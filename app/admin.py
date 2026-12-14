@@ -1,6 +1,7 @@
 import os, uuid
-from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app
-from flask_login import login_required
+from functools import wraps
+from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app, abort
+from flask_login import current_user, login_required
 from werkzeug.utils import secure_filename
 from .extensions import db
 from .models import Material, Lecture, Notice
@@ -10,8 +11,17 @@ admin_bp = Blueprint("admin", __name__)
 def allowed(filename, extensions):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in extensions
 
+def admin_required(view):
+    @wraps(view)
+    @login_required
+    def wrapped(*args, **kwargs):
+        if not current_user.is_admin:
+            abort(403)
+        return view(*args, **kwargs)
+    return wrapped
+
 @admin_bp.route("/")
-@login_required
+@admin_required
 def dashboard():
     return render_template("admin.html",
         material_count=Material.query.count(),
@@ -21,7 +31,7 @@ def dashboard():
         lectures=Lecture.query.order_by(Lecture.created_at.desc()).limit(8).all())
 
 @admin_bp.route("/material", methods=["POST"])
-@login_required
+@admin_required
 def add_material():
     file = request.files.get("file")
     title = request.form.get("title", "").strip()
@@ -38,7 +48,7 @@ def add_material():
     return redirect(url_for("admin.dashboard"))
 
 @admin_bp.route("/lecture", methods=["POST"])
-@login_required
+@admin_required
 def add_lecture():
     title = request.form.get("title", "").strip()
     url = request.form.get("video_url", "").strip()
@@ -53,7 +63,7 @@ def add_lecture():
     return redirect(url_for("admin.dashboard"))
 
 @admin_bp.route("/notice", methods=["POST"])
-@login_required
+@admin_required
 def add_notice():
     title = request.form.get("title", "").strip()
     if title:
@@ -62,7 +72,7 @@ def add_notice():
     return redirect(url_for("admin.dashboard"))
 
 @admin_bp.route("/delete/<kind>/<int:item_id>", methods=["POST"])
-@login_required
+@admin_required
 def delete_item(kind, item_id):
     model = {"material": Material, "lecture": Lecture, "notice": Notice}.get(kind)
     if not model: return redirect(url_for("admin.dashboard"))

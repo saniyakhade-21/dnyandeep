@@ -1,0 +1,107 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+import {
+  createUserWithEmailAndPassword,
+  getAuth,
+  GoogleAuthProvider,
+  sendEmailVerification,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
+const config = JSON.parse(document.querySelector("#firebase-web-config").textContent);
+const auth = getAuth(initializeApp(config));
+const emailInput = document.querySelector("#student-email");
+const passwordInput = document.querySelector("#student-password");
+const status = document.querySelector("#student-auth-status");
+const csrfToken = document.querySelector("#student-csrf-token").value;
+const buttons = [
+  document.querySelector("#student-email-form button"),
+  document.querySelector("#student-register"),
+  document.querySelector("#student-google"),
+];
+let busy = false;
+
+function showStatus(message, isError = false) {
+  status.textContent = message;
+  status.classList.toggle("error", isError);
+}
+
+function firebaseErrorMessage(error) {
+  const messages = {
+    "auth/email-already-in-use": "या ईमेलसाठी खाते आधीच आहे. लॉगिन करा.",
+    "auth/invalid-credential": "ईमेल किंवा पासवर्ड चुकीचा आहे.",
+    "auth/operation-not-allowed": "Firebase मध्ये हा लॉगिन प्रकार सुरू केलेला नाही.",
+    "auth/unauthorized-domain": "Firebase Authentication मध्ये या वेबसाइटचा domain जोडणे आवश्यक आहे.",
+    "auth/weak-password": "कृपया अधिक मजबूत पासवर्ड वापरा.",
+    "auth/popup-closed-by-user": "Google लॉगिन पूर्ण झाले नाही. पुन्हा प्रयत्न करा.",
+  };
+  return messages[error.code] || error.message || "लॉगिन पूर्ण होऊ शकले नाही.";
+}
+
+async function withBusy(action) {
+  if (busy) return;
+  busy = true;
+  buttons.forEach((button) => { button.disabled = true; });
+  showStatus("");
+  try {
+    await action();
+  } catch (error) {
+    showStatus(firebaseErrorMessage(error), true);
+  } finally {
+    busy = false;
+    buttons.forEach((button) => { button.disabled = false; });
+  }
+}
+
+async function createWebsiteSession(user) {
+  if (!user.emailVerified) {
+    try {
+      await sendEmailVerification(user);
+    } finally {
+      await signOut(auth);
+    }
+    showStatus("तुमच्या ईमेलवरील पडताळणी दुवा उघडा, मग पुन्हा लॉगिन करा.", true);
+    return;
+  }
+
+  const response = await fetch("/account/student-session", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRFToken": csrfToken,
+    },
+    body: JSON.stringify({ id_token: await user.getIdToken(true) }),
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "विद्यार्थी लॉगिन अयशस्वी झाले.");
+  window.location.assign(result.redirect_url);
+}
+
+document.querySelector("#student-email-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  withBusy(async () => {
+    const credential = await signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
+    await createWebsiteSession(credential.user);
+  });
+});
+
+document.querySelector("#student-register").addEventListener("click", () => {
+  withBusy(async () => {
+    const credential = await createUserWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
+    try {
+      await sendEmailVerification(credential.user);
+    } finally {
+      await signOut(auth);
+    }
+    showStatus("खाते तयार झाले. लॉगिन करण्यापूर्वी ईमेलमधील पडताळणी दुवा उघडा.");
+  });
+});
+
+document.querySelector("#student-google").addEventListener("click", () => {
+  withBusy(async () => {
+    const credential = await signInWithPopup(auth, new GoogleAuthProvider());
+    await createWebsiteSession(credential.user);
+  });
+});

@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}सूचना | ज्ञानदीप{% endblock %}{% block content %}
+<section class="page-hero"><span class="eyebrow">ANNOUNCEMENTS</span><h1>महत्त्वाच्या सूचना</h1><p>परीक्षा अपडेट्स, नवीन बॅचेस आणि क्लासेसच्या सूचना.</p></section>
+<section class="section">{% for n in notices %}<article class="notice-card"><span class="eyebrow">{{n.created_at.strftime('%d %b %Y')}}</span><h3>{{n.title}}</h3><p>{{n.body}}</p></article>{% else %}<div class="empty-state">सध्या कोणतीही सूचना उपलब्ध नाही.</div>{% endfor %}</section>{% endblock %}

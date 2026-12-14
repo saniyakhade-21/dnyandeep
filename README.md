@@ -1,0 +1,70 @@
+# ज्ञानदीप – Marathi Education Website
+
+A responsive, multi-page **website platform** (not a mobile app) with a Flask backend, SQLite database, secure admin login, content uploads, lecture links, live-class announcements and notices.
+
+## 1. Requirements
+- Windows 10/11, macOS or Linux
+- Python 3.10+
+- Internet connection for Google Fonts (optional)
+
+## 2. Run locally on Windows
+Open Command Prompt / PowerShell in this project folder:
+
+```powershell
+py -m venv .venv
+.venv\Scripts\activate
+py -m pip install -r requirements.txt
+copy .env.example .env
+```
+
+Edit `.env`. Set a strong `SECRET_KEY`, `ADMIN_USERNAME` and `ADMIN_PASSWORD`.
+Then start:
+
+```powershell
+py run.py
+```
+
+Open `http://127.0.0.1:5000` in your browser.
+
+**First-run admin credentials:** values from `.env`. If you do not create `.env`, the development fallback is `admin` / `ChangeMe123!`. Change this immediately; never deploy with the fallback.
+
+## 3. Admin panel
+- Visit `/account/login`.
+- Sign in using the admin credentials from `.env`.
+- `/admin` lets you upload PDFs/documents, publish recorded lecture links, publish live/upcoming stream links, and create notices.
+- Content is saved in `gyandeep.db`; uploaded files are saved in `uploads/materials`.
+
+## 4. Live classes and recorded lectures
+This platform stores and displays your stream/video URLs. It does **not** itself encode or host a live broadcast.
+Recommended simple workflow:
+1. Create a YouTube channel and enable live streaming (YouTube may apply eligibility / activation delays).
+2. Install OBS Studio and connect it to YouTube Live using YouTube's current setup instructions. Keep stream keys private.
+3. Start the stream, copy the public or unlisted watch URL, then add it in Admin → Lecture / Live.
+4. For recorded classes, upload the recording to YouTube as public/unlisted or to a video hosting provider, then add its URL.
+5. Add a short description, exam category and scheduled time. Students click through to watch.
+
+For private paid courses or protected video, use a proper video provider with signed URLs/DRM. Do not upload large public videos to low-cost shared hosting.
+
+## 5. Data and security notes
+- SQLite is suitable for a small pilot. For multiple admins, heavy traffic or production use, configure PostgreSQL with `DATABASE_URL`.
+- Change `SECRET_KEY` and admin password before deployment.
+- Use HTTPS in production. Do not run Flask debug mode publicly.
+- Back up `gyandeep.db` and the `uploads/` directory regularly.
+- The app includes password hashing, login protection, CSRF protection, upload extension checks, randomized upload filenames and an upload-size cap.
+- Add rate limiting, email verification, roles, audit logs and cloud object storage before a large public launch.
+- Admin account is provisioned on first start. To change credentials after first start, update the user password in a controlled admin migration/script; changing `.env` alone will not overwrite an existing account.
+
+## 6. Deploy publicly
+This ZIP is source code, not a public hosted URL. Deploy it to a Python-capable host (Render, Railway, Fly.io, VPS, etc.) with:
+- Build command: `pip install -r requirements.txt`
+- Start command: `gunicorn 'app:create_app()'` is not supported by this factory syntax as written; use `gunicorn 'run:app'` after adjusting `run.py` for production import, or set the host start command to `gunicorn run:app`.
+- Environment variables: `SECRET_KEY`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and production `DATABASE_URL`.
+- Persistent disk/object storage for uploaded files. Ephemeral filesystems may erase uploads during redeploy.
+- A managed PostgreSQL database for production.
+
+Before public launch, configure domain + HTTPS, backups, privacy policy, terms, copyright permissions for uploaded material, and test uploads on the chosen host.
+
+## 7. Current scope / next development phase
+Included: public multi-page website, responsive navigation, exam directory, study-material library, file uploads, lecture/stream URL publishing, notices, admin login and delete controls.
+
+Not yet included: student registration, student-specific progress dashboards, online exam engine/scoring, payment gateway, push notifications, direct live video hosting, analytics, multi-role admin, and in-browser video upload/stream transcoding. These need a separate implementation and hosting/provider choices.

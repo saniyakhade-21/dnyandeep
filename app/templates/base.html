@@ -1,0 +1,14 @@
+<!doctype html><html lang="mr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="ज्ञानदीप - मराठी माध्यमातून स्पर्धा परीक्षा आणि शिष्यवृत्ती परीक्षांसाठी ऑनलाइन शिक्षण मंच.">
+<title>{% block title %}ज्ञानदीप | मराठी शिक्षण मंच{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head><body>
+<header class="topbar"><a class="brand" href="{{ url_for('main.home') }}"><span class="brand-icon">ज्ञा</span><span>ज्ञानदीप<small>मराठी शिक्षण मंच</small></span></a>
+<button class="menu-toggle" aria-label="मेन्यू" onclick="document.querySelector('.nav').classList.toggle('open')">☰</button>
+<nav class="nav"><a href="{{ url_for('main.home') }}">मुख्यपृष्ठ</a><a href="{{ url_for('main.exams') }}">परीक्षा</a><a href="{{ url_for('main.lectures') }}">व्हिडिओ / लाईव्ह</a><a href="{{ url_for('main.study_material') }}">अभ्यास साहित्य</a><a href="{{ url_for('main.notices') }}">सूचना</a><a class="nav-admin" href="{{ url_for('admin.dashboard') }}">Admin</a></nav></header>
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-wrap">{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+<main>{% block content %}{% endblock %}</main>
+<footer><div class="footer-inner"><div><div class="footer-brand">ज्ञानदीप</div><p>शिका मराठीत. यश मिळवा आत्मविश्वासाने.</p></div><div><b>जलद दुवे</b><a href="{{ url_for('main.exams') }}">परीक्षा</a><a href="{{ url_for('main.lectures') }}">लेक्चर्स</a><a href="{{ url_for('main.study_material') }}">अभ्यास साहित्य</a></div><div><b>प्रशासक</b><a href="{{ url_for('auth.login') }}">Admin Login</a><small>© 2026 ज्ञानदीप</small></div></div></footer>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script></body></html>

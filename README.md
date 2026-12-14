@@ -54,10 +54,12 @@ For private paid courses or protected video, use a proper video provider with si
 - Add rate limiting, email verification, roles, audit logs and cloud object storage before a large public launch.
 - Admin account is provisioned on first start. To change credentials after first start, update the user password in a controlled admin migration/script; changing `.env` alone will not overwrite an existing account.
 
-## 6. Deploy publicly with Render
-The repository includes a `render.yaml` Blueprint for a persistent Render deployment. In the Render Dashboard, create a new Blueprint and select this GitHub repository. During setup, provide a unique `ADMIN_USERNAME` and strong `ADMIN_PASSWORD`; Render generates `SECRET_KEY` and provisions PostgreSQL plus a persistent disk for uploads. Persistent services and storage may incur charges; review the plan and pricing shown by Render before confirming.
+## 6. Deploy free with Render
+The repository includes a `render.yaml` Blueprint for a free Render web service. In the Render Dashboard, create a new Blueprint and select this GitHub repository. During setup, provide a unique `ADMIN_USERNAME` and strong `ADMIN_PASSWORD`; Render generates `SECRET_KEY`.
 
-The service uses `gunicorn run:app`. The PostgreSQL database stores content records, and the mounted disk stores uploaded materials across deploys. The admin account is created on first startup; changing the environment credentials later does not replace an existing account.
+The service uses `gunicorn run:app` and SQLite. Render's free service sleeps after 15 minutes without traffic, may take about a minute to wake, and has an ephemeral filesystem. Uploaded materials, the SQLite database, and admin-created content can be lost when the service sleeps, restarts, or redeploys. Use paid persistent storage and PostgreSQL before relying on this site for important content.
+
+The admin account is created on first startup; changing the environment credentials later does not replace an existing account.
 
 Before public launch, configure domain + HTTPS, backups, privacy policy, terms, copyright permissions for uploaded material, and test uploads on the chosen host.
 

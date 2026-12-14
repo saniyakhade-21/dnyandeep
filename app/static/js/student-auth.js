@@ -33,6 +33,7 @@ function firebaseErrorMessage(error) {
     "auth/invalid-credential": "ईमेल किंवा पासवर्ड चुकीचा आहे.",
     "auth/operation-not-allowed": "Firebase मध्ये हा लॉगिन प्रकार सुरू केलेला नाही.",
     "auth/unauthorized-domain": "Firebase Authentication मध्ये या वेबसाइटचा domain जोडणे आवश्यक आहे.",
+    "auth/too-many-requests": "खूप प्रयत्न झाले आहेत. Firebase ने तात्पुरते थांबवले आहे; काही वेळ थांबून पुन्हा प्रयत्न करा.",
     "auth/weak-password": "कृपया अधिक मजबूत पासवर्ड वापरा.",
     "auth/popup-closed-by-user": "Google लॉगिन पूर्ण झाले नाही. पुन्हा प्रयत्न करा.",
   };
@@ -56,12 +57,8 @@ async function withBusy(action) {
 
 async function createWebsiteSession(user) {
   if (!user.emailVerified) {
-    try {
-      await sendEmailVerification(user);
-    } finally {
-      await signOut(auth);
-    }
-    showStatus("तुमच्या ईमेलवरील पडताळणी दुवा उघडा, मग पुन्हा लॉगिन करा.", true);
+    await signOut(auth);
+    showStatus("तुमचे ईमेल अद्याप पडताळलेले नाही. खाते तयार करताना आलेल्या पडताळणी ईमेलमधील दुवा उघडा.", true);
     return;
   }
 

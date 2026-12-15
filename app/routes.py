@@ -48,6 +48,14 @@ def advertisements():
 def public_image(filename):
     return send_from_directory(os.path.join(current_app.config["UPLOAD_FOLDER"], "public-images"), filename)
 
+@main_bp.route("/public-document/<path:filename>")
+def public_document(filename):
+    return send_from_directory(
+        os.path.join(current_app.config["UPLOAD_FOLDER"], "public-documents"),
+        filename,
+        as_attachment=False,
+    )
+
 @main_bp.route("/download/<int:material_id>")
 @login_required
 def download_material(material_id):

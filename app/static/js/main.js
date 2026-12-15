@@ -1,1 +1,42 @@
 document.querySelectorAll('.flash').forEach(el => setTimeout(() => el.classList.add('fade'), 4500));
+
+const imageDialog = document.querySelector('.image-zoom-dialog');
+if (imageDialog) {
+  const image = imageDialog.querySelector('.image-zoom-target');
+  const viewport = imageDialog.querySelector('.image-zoom-viewport');
+  let zoom = 1;
+
+  const setZoom = value => {
+    zoom = Math.min(4, Math.max(1, value));
+    image.style.transform = `scale(${zoom})`;
+  };
+
+  document.querySelectorAll('.post-image-trigger').forEach(button => {
+    button.addEventListener('click', () => {
+      image.src = button.dataset.imageSrc;
+      image.alt = button.dataset.imageAlt || '';
+      setZoom(1);
+      imageDialog.showModal();
+    });
+  });
+
+  imageDialog.querySelectorAll('[data-zoom-action]').forEach(button => {
+    button.addEventListener('click', () => {
+      const action = button.dataset.zoomAction;
+      if (action === 'in') setZoom(zoom + 0.25);
+      if (action === 'out') setZoom(zoom - 0.25);
+      if (action === 'reset') setZoom(1);
+      if (action === 'close') imageDialog.close();
+    });
+  });
+
+  viewport.addEventListener('wheel', event => {
+    if (!imageDialog.open) return;
+    event.preventDefault();
+    setZoom(zoom + (event.deltaY < 0 ? 0.1 : -0.1));
+  }, { passive: false });
+
+  imageDialog.addEventListener('click', event => {
+    if (event.target === imageDialog) imageDialog.close();
+  });
+}

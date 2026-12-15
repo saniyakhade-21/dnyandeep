@@ -80,24 +80,34 @@ def add_notice():
 def add_public_post():
     title = request.form.get("title", "").strip()
     post_type = request.form.get("post_type", "")
-    file = request.files.get("image")
+    image = request.files.get("image")
+    document = request.files.get("document")
     if not title or post_type not in {"affairs", "advertisement"}:
         flash("शीर्षक आणि माहितीचा प्रकार आवश्यक आहे.", "danger")
         return redirect(url_for("admin.dashboard"))
 
     image_filename = ""
-    if file and file.filename:
-        if not allowed(file.filename, current_app.config["ALLOWED_IMAGE_EXTENSIONS"]):
-            flash("फक्त JPG, PNG, WEBP किंवा GIF प्रतिमा परवानगीयोग्य आहेत.", "danger")
-            return redirect(url_for("admin.dashboard"))
-        image_filename = f"{uuid.uuid4().hex}_{secure_filename(file.filename)}"
-        file.save(os.path.join(current_app.config["UPLOAD_FOLDER"], "public-images", image_filename))
+    document_filename = ""
+    if image and image.filename and not allowed(image.filename, current_app.config["ALLOWED_IMAGE_EXTENSIONS"]):
+        flash("फक्त JPG, PNG, WEBP किंवा GIF प्रतिमा परवानगीयोग्य आहेत.", "danger")
+        return redirect(url_for("admin.dashboard"))
+    if document and document.filename and not allowed(document.filename, current_app.config["ALLOWED_PUBLIC_DOCUMENT_EXTENSIONS"]):
+        flash("फक्त PDF दस्तऐवज अपलोड करा.", "danger")
+        return redirect(url_for("admin.dashboard"))
+
+    if image and image.filename:
+        image_filename = f"{uuid.uuid4().hex}_{secure_filename(image.filename)}"
+        image.save(os.path.join(current_app.config["UPLOAD_FOLDER"], "public-images", image_filename))
+    if document and document.filename:
+        document_filename = f"{uuid.uuid4().hex}_{secure_filename(document.filename)}"
+        document.save(os.path.join(current_app.config["UPLOAD_FOLDER"], "public-documents", document_filename))
 
     db.session.add(PublicPost(
         post_type=post_type,
         title=title,
         body=request.form.get("body", "").strip(),
         image_filename=image_filename,
+        document_filename=document_filename,
     ))
     db.session.commit()
     flash("दैनिक घडामोडी किंवा जाहिरात प्रकाशित झाली.", "success")
@@ -116,6 +126,9 @@ def delete_item(kind, item_id):
         if os.path.exists(path): os.remove(path)
     if kind in {"affairs", "advertisement"} and item.image_filename:
         path = os.path.join(current_app.config["UPLOAD_FOLDER"], "public-images", item.image_filename)
+        if os.path.exists(path): os.remove(path)
+    if kind in {"affairs", "advertisement"} and item.document_filename:
+        path = os.path.join(current_app.config["UPLOAD_FOLDER"], "public-documents", item.document_filename)
         if os.path.exists(path): os.remove(path)
     db.session.delete(item); db.session.commit()
     flash("नोंद हटवली.", "info")

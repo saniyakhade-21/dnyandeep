@@ -1,5 +1,6 @@
 import os
 from flask import Flask
+from sqlalchemy import inspect, text
 from .extensions import db, login_manager, csrf
 from .models import AdminCredentialReset, User
 
@@ -36,12 +37,24 @@ def initialize_admin_account(app):
         db.session.add(user)
         db.session.commit()
 
+def migrate_public_post_documents():
+    columns = {column["name"] for column in inspect(db.engine).get_columns("public_post")}
+    if "document_filename" not in columns:
+        db.session.execute(
+            text(
+                "ALTER TABLE public_post "
+                "ADD COLUMN document_filename VARCHAR(255) NOT NULL DEFAULT ''"
+            )
+        )
+        db.session.commit()
+
 def create_app():
     app = Flask(__name__)
     app.config.from_object("config.Config")
     os.makedirs(os.path.join(app.config["UPLOAD_FOLDER"], "materials"), exist_ok=True)
     os.makedirs(os.path.join(app.config["UPLOAD_FOLDER"], "videos"), exist_ok=True)
     os.makedirs(os.path.join(app.config["UPLOAD_FOLDER"], "public-images"), exist_ok=True)
+    os.makedirs(os.path.join(app.config["UPLOAD_FOLDER"], "public-documents"), exist_ok=True)
     db.init_app(app)
     login_manager.init_app(app)
     csrf.init_app(app)
@@ -55,5 +68,6 @@ def create_app():
 
     with app.app_context():
         db.create_all()
+        migrate_public_post_documents()
         initialize_admin_account(app)
     return app

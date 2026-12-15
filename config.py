@@ -22,3 +22,4 @@ class Config:
     ALLOWED_MATERIAL_EXTENSIONS = {"pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "zip", "txt"}
     ALLOWED_VIDEO_EXTENSIONS = {"mp4", "webm", "mov"}
     ALLOWED_IMAGE_EXTENSIONS = {"jpg", "jpeg", "png", "webp", "gif"}
+    ALLOWED_PUBLIC_DOCUMENT_EXTENSIONS = {"pdf"}

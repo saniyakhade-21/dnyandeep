@@ -1,11 +1,13 @@
+from io import BytesIO
 import os
 import tempfile
 import unittest
 from unittest.mock import patch
 
-from app import create_app, initialize_admin_account
+from app import create_app, initialize_admin_account, migrate_public_post_documents
 from app.extensions import db
-from app.models import Student
+from app.models import PublicPost, Student
+from sqlalchemy import inspect, text
 
 
 class StudentAuthenticationTests(unittest.TestCase):
@@ -108,6 +110,94 @@ class StudentAuthenticationTests(unittest.TestCase):
         exams = self.client.get("/exams").get_data(as_text=True)
         self.assertIn("सरळसेवा / Saral Seva", exams)
         self.assertIn("पोलीस भरती / Police Bharti", exams)
+
+    def test_public_post_supports_image_zoom_and_inline_pdf(self):
+        self.client.post(
+            "/account/login",
+            data={"username": "test-admin", "password": "test-admin-password"},
+        )
+        response = self.client.post(
+            "/admin/public-post",
+            data={
+                "post_type": "advertisement",
+                "title": "Admission notice",
+                "body": "Details in the attached PDF.",
+                "image": (BytesIO(b"image-bytes"), "notice.png", "image/png"),
+                "document": (BytesIO(b"%PDF-1.4 test document"), "notice.pdf", "application/pdf"),
+            },
+            content_type="multipart/form-data",
+        )
+        self.assertEqual(response.status_code, 302)
+
+        with self.app.app_context():
+            post = PublicPost.query.filter_by(title="Admission notice").one()
+            image_filename = post.image_filename
+            document_filename = post.document_filename
+
+        homepage = self.client.get("/")
+        homepage_html = homepage.get_data(as_text=True)
+        self.assertIn("post-image-trigger", homepage_html)
+        self.assertIn(f"/public-document/{document_filename}", homepage_html)
+        self.assertIn(f">{'Admission notice'}</a>", homepage_html)
+
+        image_response = self.client.get(f"/public-image/{image_filename}")
+        self.assertEqual(image_response.status_code, 200)
+        self.assertEqual(image_response.mimetype, "image/png")
+        self.assertIn(b"image-bytes", image_response.data)
+
+        pdf_response = self.client.get(f"/public-document/{document_filename}")
+        self.assertEqual(pdf_response.status_code, 200)
+        self.assertEqual(pdf_response.mimetype, "application/pdf")
+        self.assertIn("inline", pdf_response.headers["Content-Disposition"])
+        self.assertIn(b"%PDF-1.4", pdf_response.data)
+
+        public_ads_html = self.client.get("/advertisements").get_data(as_text=True)
+        self.assertIn(f"/public-document/{document_filename}", public_ads_html)
+        self.assertIn("image-zoom-dialog", public_ads_html)
+
+    def test_public_post_rejects_non_pdf_documents(self):
+        self.client.post(
+            "/account/login",
+            data={"username": "test-admin", "password": "test-admin-password"},
+        )
+        response = self.client.post(
+            "/admin/public-post",
+            data={
+                "post_type": "affairs",
+                "title": "Invalid attachment",
+                "document": (BytesIO(b"not a pdf"), "notes.txt", "text/plain"),
+            },
+            content_type="multipart/form-data",
+            follow_redirects=True,
+        )
+
+        self.assertIn("फक्त PDF दस्तऐवज", response.get_data(as_text=True))
+        with self.app.app_context():
+            self.assertIsNone(PublicPost.query.filter_by(title="Invalid attachment").first())
+
+    def test_existing_public_post_table_gets_document_column(self):
+        with self.app.app_context():
+            db.drop_all()
+            db.session.execute(
+                text(
+                    "CREATE TABLE public_post ("
+                    "id INTEGER PRIMARY KEY, "
+                    "post_type VARCHAR(30) NOT NULL, "
+                    "title VARCHAR(180) NOT NULL, "
+                    "body TEXT, "
+                    "image_filename VARCHAR(255) NOT NULL DEFAULT '', "
+                    "created_at DATETIME)"
+                )
+            )
+            db.session.commit()
+            db.create_all()
+            migrate_public_post_documents()
+
+            columns = {
+                column["name"]
+                for column in inspect(db.engine).get_columns("public_post")
+            }
+            self.assertIn("document_filename", columns)
 
     def test_admin_login_does_not_fall_through_to_student_access(self):
         response = self.client.post(

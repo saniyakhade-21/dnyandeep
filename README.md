@@ -29,11 +29,14 @@ Open `http://127.0.0.1:5000` in your browser.
 **First-run admin credentials:** values from `.env`. If you do not create `.env`, the development fallback is `admin` / `ChangeMe123!`. Change this immediately; never deploy with the fallback.
 
 ## 3. Admin panel
-- Visitors first arrive at `/account/portal`, where they choose student or admin access.
+- The public homepage, current affairs, advertisements, exam directory and general information pages can be viewed without signing in.
+- Student and admin sign-in links are available from the site navigation.
 - Sign in at `/account/login` using the admin credentials from `.env`.
 - Successful admin login opens the admin dashboard; invalid credentials do not grant student access.
-- `/admin` lets you upload PDFs/documents, publish recorded lecture links, publish live/upcoming stream links, and create notices.
-- Content is saved in `gyandeep.db`; uploaded files are saved in `uploads/materials`.
+- `/admin` lets you publish current affairs and advertisements with an optional image and PDF attachment, along with study materials, lecture links and notices.
+- Public-post images open in an image viewer with zoom controls; attached PDFs open inline in a new tab.
+- Content is saved in `gyandeep.db`; uploaded files are saved under `uploads/`.
+- The existing database is upgraded automatically to add the public-post PDF filename field.
 
 ## 4. Live classes and recorded lectures
 This platform stores and displays your stream/video URLs. It does **not** itself encode or host a live broadcast.

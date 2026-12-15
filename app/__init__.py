@@ -61,6 +61,7 @@ def create_app():
     app = Flask(__name__)
     app.config.from_object("config.Config")
     os.makedirs(os.path.join(app.config["UPLOAD_FOLDER"], "materials"), exist_ok=True)
+    os.makedirs(os.path.join(app.config["UPLOAD_FOLDER"], "ebooks"), exist_ok=True)
     os.makedirs(os.path.join(app.config["UPLOAD_FOLDER"], "videos"), exist_ok=True)
     os.makedirs(os.path.join(app.config["UPLOAD_FOLDER"], "public-images"), exist_ok=True)
     os.makedirs(os.path.join(app.config["UPLOAD_FOLDER"], "public-documents"), exist_ok=True)

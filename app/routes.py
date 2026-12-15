@@ -1,7 +1,7 @@
 import os
 from flask import Blueprint, render_template, send_from_directory, current_app, abort
 from flask_login import login_required
-from .models import Material, Lecture, Notice, PublicPost
+from .models import Ebook, Material, Lecture, Notice, PublicPost
 
 main_bp = Blueprint("main", __name__)
 
@@ -25,6 +25,20 @@ def study_material():
     query = Material.query
     if exam: query = query.filter(Material.exam == exam)
     return render_template("materials.html", materials=query.order_by(Material.uploaded_at.desc()).all(), selected=exam)
+
+@main_bp.route("/ebooks")
+def ebooks():
+    items = Ebook.query.order_by(Ebook.uploaded_at.desc()).all()
+    return render_template("ebooks.html", ebooks=items)
+
+@main_bp.route("/ebooks/<int:ebook_id>")
+def open_ebook(ebook_id):
+    ebook = Ebook.query.get_or_404(ebook_id)
+    return send_from_directory(
+        os.path.join(current_app.config["UPLOAD_FOLDER"], "ebooks"),
+        ebook.filename,
+        as_attachment=False,
+    )
 
 @main_bp.route("/lectures")
 def lectures():

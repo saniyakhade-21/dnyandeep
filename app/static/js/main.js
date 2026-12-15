@@ -1,5 +1,15 @@
 document.querySelectorAll('.flash').forEach(el => setTimeout(() => el.classList.add('fade'), 4500));
 
+const menuToggle = document.querySelector('[data-menu-toggle]');
+const primaryNavigation = document.getElementById('primary-navigation');
+if (menuToggle && primaryNavigation) {
+  menuToggle.addEventListener('click', () => {
+    const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
+    menuToggle.setAttribute('aria-expanded', String(!expanded));
+    primaryNavigation.classList.toggle('open', !expanded);
+  });
+}
+
 const imageDialog = document.querySelector('.image-zoom-dialog');
 if (imageDialog) {
   const image = imageDialog.querySelector('.image-zoom-target');

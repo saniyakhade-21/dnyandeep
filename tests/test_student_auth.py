@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from app import create_app, initialize_admin_account, migrate_public_post_documents
 from app.extensions import db
-from app.models import PublicPost, Student
+from app.models import Ebook, PublicPost, Student
 from sqlalchemy import inspect, text
 
 
@@ -103,13 +103,70 @@ class StudentAuthenticationTests(unittest.TestCase):
         self.assertIn("Admin Login", response.get_data(as_text=True))
 
     def test_general_information_pages_are_public(self):
-        for path in ("/exams", "/study-material", "/lectures", "/notices", "/current-affairs", "/advertisements"):
+        for path in ("/exams", "/study-material", "/lectures", "/notices", "/current-affairs", "/advertisements", "/ebooks"):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 200)
         exams = self.client.get("/exams").get_data(as_text=True)
         self.assertIn("सरळसेवा / Saral Seva", exams)
         self.assertIn("पोलीस भरती / Police Bharti", exams)
+
+    def test_admin_can_upload_ebook_and_public_can_read_it_from_ebook_tab(self):
+        self.client.post(
+            "/account/login",
+            data={"username": "test-admin", "password": "test-admin-password"},
+        )
+        response = self.client.post(
+            "/admin/ebook",
+            data={
+                "title": "MPSC Preparation Guide",
+                "description": "A public preparation guide.",
+                "file": (BytesIO(b"%PDF-1.4 ebook content"), "mpsc-guide.pdf", "application/pdf"),
+            },
+            content_type="multipart/form-data",
+        )
+        self.assertEqual(response.status_code, 302)
+
+        with self.app.app_context():
+            ebook = Ebook.query.filter_by(title="MPSC Preparation Guide").one()
+            ebook_id = ebook.id
+
+        homepage_html = self.client.get("/").get_data(as_text=True)
+        self.assertIn("ई-बुक / eBooks", homepage_html)
+        self.assertNotIn("MPSC Preparation Guide", homepage_html)
+
+        library = self.client.get("/ebooks")
+        self.assertEqual(library.status_code, 200)
+        library_html = library.get_data(as_text=True)
+        self.assertIn("MPSC Preparation Guide", library_html)
+        self.assertIn("A public preparation guide.", library_html)
+        self.assertIn(f'href="/ebooks/{ebook_id}"', library_html)
+
+        ebook_response = self.client.get(f"/ebooks/{ebook_id}")
+        self.assertEqual(ebook_response.status_code, 200)
+        self.assertEqual(ebook_response.mimetype, "application/pdf")
+        self.assertIn("inline", ebook_response.headers["Content-Disposition"])
+        self.assertIn(b"%PDF-1.4 ebook content", ebook_response.data)
+
+    def test_admin_rejects_non_pdf_ebooks(self):
+        self.client.post(
+            "/account/login",
+            data={"username": "test-admin", "password": "test-admin-password"},
+        )
+        response = self.client.post(
+            "/admin/ebook",
+            data={
+                "title": "Invalid eBook",
+                "description": "This is not a PDF.",
+                "file": (BytesIO(b"plain text"), "notes.txt", "text/plain"),
+            },
+            content_type="multipart/form-data",
+            follow_redirects=True,
+        )
+
+        self.assertIn("फक्त PDF फाईल", response.get_data(as_text=True))
+        with self.app.app_context():
+            self.assertIsNone(Ebook.query.filter_by(title="Invalid eBook").first())
 
     def test_public_post_supports_image_zoom_and_inline_pdf(self):
         self.client.post(

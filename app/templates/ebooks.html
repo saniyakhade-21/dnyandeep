@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}ई-बुक / eBooks | RAJLAXMI CAREER ACADEMY{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <span class="eyebrow">READ & LEARN</span>
+  <h1>ई-बुक संग्रह / eBook Library</h1>
+  <p>प्रशासकांनी अपलोड केलेली पुस्तके वाचण्यासाठी निवडा.</p>
+</section>
+<section class="section">
+  {% if ebooks %}
+  <div class="ebook-grid">
+    {% for ebook in ebooks %}
+    <article class="ebook-card">
+      <span class="ebook-icon" aria-hidden="true">PDF</span>
+      <div class="ebook-copy">
+        <h2>{{ ebook.title }}</h2>
+        <p>{{ ebook.description }}</p>
+        <small>{{ ebook.uploaded_at.strftime('%d %b %Y') }}</small>
+      </div>
+      <a class="btn btn-primary" href="{{ url_for('main.open_ebook', ebook_id=ebook.id) }}" target="_blank" rel="noopener">ई-बुक वाचा / Read eBook ↗</a>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">📚 <b>ई-बुक लवकरच उपलब्ध होतील.</b><p>प्रशासकांनी अपलोड केल्यानंतर पुस्तके येथे दिसतील.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

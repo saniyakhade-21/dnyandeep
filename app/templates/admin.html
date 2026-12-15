@@ -12,6 +12,7 @@
     <div><b>{{ affairs_count }}</b><span>दैनिक घडामोडी / Current Affairs</span></div>
     <div><b>{{ advertisement_count }}</b><span>जाहिराती / Advertisements</span></div>
     <div><b>{{ notice_count }}</b><span>सूचना / Notices</span></div>
+    <div><b>{{ ebook_count }}</b><span>ई-बुक / eBooks</span></div>
   </div>
   <div class="admin-grid">
     <form class="admin-card" method="post" action="{{ url_for('admin.add_public_post') }}" enctype="multipart/form-data">
@@ -53,6 +54,16 @@
       <button class="btn btn-primary full">साहित्य अपलोड करा</button>
     </form>
 
+    <form class="admin-card" method="post" action="{{ url_for('admin.add_ebook') }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <span class="eyebrow">EBOOK LIBRARY</span>
+      <h2>ई-बुक अपलोड / Add eBook</h2>
+      <label>शीर्षक / Title<input name="title" maxlength="180" required></label>
+      <label>वर्णन / Description<textarea name="description" rows="3" required></textarea></label>
+      <label>ई-बुक PDF / eBook PDF<input type="file" name="file" accept=".pdf,application/pdf" required></label>
+      <button class="btn btn-primary full">ई-बुक प्रकाशित करा / Publish</button>
+    </form>
+
     <form class="admin-card" method="post" action="{{ url_for('admin.add_lecture') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <span class="eyebrow">VIDEO / LIVE</span>
@@ -72,6 +83,8 @@
     {% for item in affairs %}<div class="manage-row"><span>{{ item.title }} <small>{{ item.created_at.strftime('%d %b %Y') }}</small></span><form method="post" action="{{ url_for('admin.delete_item', kind='affairs', item_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="delete-btn">हटवा / Delete</button></form></div>{% else %}<p>अजून घडामोडी नाहीत.</p>{% endfor %}
     <h3>जाहिराती / Advertisements</h3>
     {% for item in advertisements %}<div class="manage-row"><span>{{ item.title }}</span><form method="post" action="{{ url_for('admin.delete_item', kind='advertisement', item_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="delete-btn">हटवा / Delete</button></form></div>{% else %}<p>अजून जाहिराती नाहीत.</p>{% endfor %}
+    <h3>ई-बुक / eBooks</h3>
+    {% for ebook in ebooks %}<div class="manage-row"><span>{{ ebook.title }} <small>(PDF)</small></span><form method="post" action="{{ url_for('admin.delete_item', kind='ebook', item_id=ebook.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="delete-btn">हटवा / Delete</button></form></div>{% else %}<p>अजून ई-बुक अपलोड केलेली नाहीत.</p>{% endfor %}
   </div>
 </section>
 {% endblock %}

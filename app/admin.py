@@ -5,7 +5,7 @@ from flask_login import current_user, login_required
 from werkzeug.utils import secure_filename
 from urllib.parse import urlsplit
 from .extensions import db
-from .models import Material, Lecture, Notice, PublicPost
+from .models import Ebook, Material, Lecture, Notice, PublicPost
 
 admin_bp = Blueprint("admin", __name__)
 
@@ -28,9 +28,11 @@ def dashboard():
         material_count=Material.query.count(),
         lecture_count=Lecture.query.count(),
         notice_count=Notice.query.count(),
+        ebook_count=Ebook.query.count(),
         affairs_count=PublicPost.query.filter_by(post_type="affairs").count(),
         advertisement_count=PublicPost.query.filter_by(post_type="advertisement").count(),
         materials=Material.query.order_by(Material.uploaded_at.desc()).limit(8).all(),
+        ebooks=Ebook.query.order_by(Ebook.uploaded_at.desc()).limit(12).all(),
         lectures=Lecture.query.order_by(Lecture.created_at.desc()).limit(8).all(),
         affairs=PublicPost.query.filter_by(post_type="affairs").order_by(PublicPost.created_at.desc()).limit(8).all(),
         advertisements=PublicPost.query.filter_by(post_type="advertisement").order_by(PublicPost.created_at.desc()).limit(8).all())
@@ -50,6 +52,26 @@ def add_material():
         description=request.form.get("description", ""), filename=name))
     db.session.commit()
     flash("अभ्यास साहित्य अपलोड झाले.", "success")
+    return redirect(url_for("admin.dashboard"))
+
+@admin_bp.route("/ebook", methods=["POST"])
+@admin_required
+def add_ebook():
+    title = request.form.get("title", "").strip()
+    description = request.form.get("description", "").strip()
+    file = request.files.get("file")
+    if not title or not description or not file or not file.filename:
+        flash("ई-बुकचे शीर्षक, माहिती आणि PDF आवश्यक आहे.", "danger")
+        return redirect(url_for("admin.dashboard"))
+    if not allowed(file.filename, current_app.config["ALLOWED_EBOOK_EXTENSIONS"]):
+        flash("ई-बुकसाठी फक्त PDF फाईल अपलोड करा.", "danger")
+        return redirect(url_for("admin.dashboard"))
+
+    filename = f"{uuid.uuid4().hex}_{secure_filename(file.filename)}"
+    file.save(os.path.join(current_app.config["UPLOAD_FOLDER"], "ebooks", filename))
+    db.session.add(Ebook(title=title, description=description, filename=filename))
+    db.session.commit()
+    flash("ई-बुक प्रकाशित झाले.", "success")
     return redirect(url_for("admin.dashboard"))
 
 @admin_bp.route("/lecture", methods=["POST"])
@@ -136,13 +158,16 @@ def add_public_post():
 @admin_bp.route("/delete/<kind>/<int:item_id>", methods=["POST"])
 @admin_required
 def delete_item(kind, item_id):
-    model = {"material": Material, "lecture": Lecture, "notice": Notice, "affairs": PublicPost, "advertisement": PublicPost}.get(kind)
+    model = {"material": Material, "ebook": Ebook, "lecture": Lecture, "notice": Notice, "affairs": PublicPost, "advertisement": PublicPost}.get(kind)
     if not model: return redirect(url_for("admin.dashboard"))
     item = model.query.get_or_404(item_id)
     if kind in {"affairs", "advertisement"} and item.post_type not in {kind}:
         abort(404)
     if kind == "material":
         path = os.path.join(current_app.config["UPLOAD_FOLDER"], "materials", item.filename)
+        if os.path.exists(path): os.remove(path)
+    if kind == "ebook":
+        path = os.path.join(current_app.config["UPLOAD_FOLDER"], "ebooks", item.filename)
         if os.path.exists(path): os.remove(path)
     if kind in {"affairs", "advertisement"} and item.image_filename:
         path = os.path.join(current_app.config["UPLOAD_FOLDER"], "public-images", item.image_filename)

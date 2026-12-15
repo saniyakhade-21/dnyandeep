@@ -84,6 +84,27 @@
 
   <div class="admin-card manage-card">
     <h2>प्रकाशित कंटेंट व्यवस्थापन / Published Content</h2>
+    <h3>अभ्यास साहित्य / Study Materials</h3>
+    {% for item in materials %}
+    <div class="manage-row">
+      <span>{{ item.title }} <small>{{ item.exam }} · {{ item.uploaded_at.strftime('%d %b %Y') }}</small></span>
+      <form method="post" action="{{ url_for('admin.delete_item', kind='material', item_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="delete-btn">हटवा / Delete</button></form>
+    </div>
+    {% else %}<p>अजून अभ्यास साहित्य अपलोड केलेले नाही.</p>{% endfor %}
+    <h3>लेक्चर्स / Lectures</h3>
+    {% for item in lectures %}
+    <div class="manage-row">
+      <span>{{ item.title }} <small>{{ 'LIVE · ' if item.is_live else '' }}{{ item.exam }}</small></span>
+      <form method="post" action="{{ url_for('admin.delete_item', kind='lecture', item_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="delete-btn">हटवा / Delete</button></form>
+    </div>
+    {% else %}<p>अजून लेक्चर्स प्रकाशित झालेले नाहीत.</p>{% endfor %}
+    <h3>सूचना / Notices</h3>
+    {% for item in notices %}
+    <div class="manage-row">
+      <span>{{ item.title }} <small>{{ item.created_at.strftime('%d %b %Y') }}</small></span>
+      <form method="post" action="{{ url_for('admin.delete_item', kind='notice', item_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="delete-btn">हटवा / Delete</button></form>
+    </div>
+    {% else %}<p>अजून सूचना प्रकाशित झालेल्या नाहीत.</p>{% endfor %}
     <h3>दैनिक घडामोडी / Current Affairs</h3>
     {% for item in affairs %}<div class="manage-row"><span>{{ item.title }} <small>{{ item.created_at.strftime('%d %b %Y') }}</small></span><form method="post" action="{{ url_for('admin.delete_item', kind='affairs', item_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="delete-btn">हटवा / Delete</button></form></div>{% else %}<p>अजून घडामोडी नाहीत.</p>{% endfor %}
     <h3>जाहिराती / Advertisements</h3>

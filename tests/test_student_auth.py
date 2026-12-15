@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from app import create_app, initialize_admin_account, migrate_public_post_documents
 from app.extensions import db
-from app.models import Ebook, Material, PublicPost, Student
+from app.models import Ebook, Lecture, Material, Notice, PublicPost, Student
 from sqlalchemy import inspect, text
 
 
@@ -173,6 +173,61 @@ class StudentAuthenticationTests(unittest.TestCase):
                 self.assertIn("विशिष्ट परीक्षा", response.get_data(as_text=True))
         with self.app.app_context():
             self.assertEqual(Material.query.count(), 0)
+
+    def test_admin_can_delete_uploaded_material_lecture_and_notice(self):
+        self.client.post(
+            "/account/login",
+            data={"username": "test-admin", "password": "test-admin-password"},
+        )
+        self.client.post(
+            "/admin/material",
+            data={
+                "title": "Removable study notes",
+                "exam": "इयत्ता ४ थी शिष्यवृत्ती",
+                "file": (BytesIO(b"study notes"), "notes.txt", "text/plain"),
+            },
+            content_type="multipart/form-data",
+        )
+        self.client.post(
+            "/admin/lecture",
+            data={
+                "title": "Removable lecture",
+                "video_url": "https://example.com/lecture",
+            },
+        )
+        self.client.post(
+            "/admin/notice",
+            data={"title": "Removable notice"},
+        )
+
+        with self.app.app_context():
+            material = Material.query.filter_by(title="Removable study notes").one()
+            material_id = material.id
+            material_path = os.path.join(
+                self.app.config["UPLOAD_FOLDER"], "materials", material.filename
+            )
+            lecture_id = Lecture.query.filter_by(title="Removable lecture").one().id
+            notice_id = Notice.query.filter_by(title="Removable notice").one().id
+            self.assertTrue(os.path.isfile(material_path))
+
+        dashboard = self.client.get("/admin/").get_data(as_text=True)
+        self.assertIn(f"/admin/delete/material/{material_id}", dashboard)
+        self.assertIn(f"/admin/delete/lecture/{lecture_id}", dashboard)
+        self.assertIn(f"/admin/delete/notice/{notice_id}", dashboard)
+
+        for kind, item_id in (
+            ("material", material_id),
+            ("lecture", lecture_id),
+            ("notice", notice_id),
+        ):
+            response = self.client.post(f"/admin/delete/{kind}/{item_id}")
+            self.assertEqual(response.status_code, 302)
+
+        self.assertFalse(os.path.exists(material_path))
+        with self.app.app_context():
+            self.assertIsNone(db.session.get(Material, material_id))
+            self.assertIsNone(db.session.get(Lecture, lecture_id))
+            self.assertIsNone(db.session.get(Notice, notice_id))
 
     def test_admin_can_upload_ebook_and_public_can_read_it_from_ebook_tab(self):
         self.client.post(

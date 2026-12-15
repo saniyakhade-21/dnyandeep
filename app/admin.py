@@ -33,11 +33,12 @@ def dashboard():
         ebook_count=Ebook.query.count(),
         affairs_count=PublicPost.query.filter_by(post_type="affairs").count(),
         advertisement_count=PublicPost.query.filter_by(post_type="advertisement").count(),
-        materials=Material.query.order_by(Material.uploaded_at.desc()).limit(8).all(),
-        ebooks=Ebook.query.order_by(Ebook.uploaded_at.desc()).limit(12).all(),
-        lectures=Lecture.query.order_by(Lecture.created_at.desc()).limit(8).all(),
-        affairs=PublicPost.query.filter_by(post_type="affairs").order_by(PublicPost.created_at.desc()).limit(8).all(),
-        advertisements=PublicPost.query.filter_by(post_type="advertisement").order_by(PublicPost.created_at.desc()).limit(8).all())
+        materials=Material.query.order_by(Material.uploaded_at.desc()).all(),
+        ebooks=Ebook.query.order_by(Ebook.uploaded_at.desc()).all(),
+        lectures=Lecture.query.order_by(Lecture.created_at.desc()).all(),
+        notices=Notice.query.order_by(Notice.created_at.desc()).all(),
+        affairs=PublicPost.query.filter_by(post_type="affairs").order_by(PublicPost.created_at.desc()).all(),
+        advertisements=PublicPost.query.filter_by(post_type="advertisement").order_by(PublicPost.created_at.desc()).all())
 
 @admin_bp.route("/material", methods=["POST"])
 @admin_required

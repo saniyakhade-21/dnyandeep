@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from app import create_app
+from app import create_app, initialize_admin_account
 from app.extensions import db
 from app.models import Student
 
@@ -93,20 +93,21 @@ class StudentAuthenticationTests(unittest.TestCase):
 
     def test_anonymous_visitors_start_at_the_role_selection_portal(self):
         response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("RAJLAXMI CAREER ACADEMY", response.get_data(as_text=True))
+        self.assertNotIn("सरळसेवा भरती / Saral Seva", response.get_data(as_text=True))
+        self.assertNotIn("पोलीस भरती / Police Bharti", response.get_data(as_text=True))
+        self.assertIn("Student Login", response.get_data(as_text=True))
+        self.assertIn("Admin Login", response.get_data(as_text=True))
 
-        self.assertEqual(response.status_code, 302)
-        self.assertIn("/account/portal", response.headers["Location"])
-        portal = self.client.get("/account/portal")
-        self.assertEqual(portal.status_code, 200)
-        self.assertIn("विद्यार्थी पोर्टल", portal.get_data(as_text=True))
-        self.assertIn("प्रशासक प्रवेश", portal.get_data(as_text=True))
-
-    def test_learning_pages_require_authentication(self):
-        for path in ("/exams", "/study-material", "/lectures", "/notices"):
+    def test_general_information_pages_are_public(self):
+        for path in ("/exams", "/study-material", "/lectures", "/notices", "/current-affairs", "/advertisements"):
             with self.subTest(path=path):
                 response = self.client.get(path)
-                self.assertEqual(response.status_code, 302)
-                self.assertIn("/account/portal", response.headers["Location"])
+                self.assertEqual(response.status_code, 200)
+        exams = self.client.get("/exams").get_data(as_text=True)
+        self.assertIn("सरळसेवा / Saral Seva", exams)
+        self.assertIn("पोलीस भरती / Police Bharti", exams)
 
     def test_admin_login_does_not_fall_through_to_student_access(self):
         response = self.client.post(
@@ -117,7 +118,7 @@ class StudentAuthenticationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("चुकीचा", response.get_data(as_text=True))
         self.assertEqual(self.client.get("/admin/").status_code, 302)
-        self.assertIn("/account/portal", self.client.get("/").headers["Location"])
+        self.assertEqual(self.client.get("/").status_code, 200)
 
     def test_valid_admin_login_opens_admin_dashboard(self):
         response = self.client.post(
@@ -129,6 +130,34 @@ class StudentAuthenticationTests(unittest.TestCase):
         self.assertTrue(response.headers["Location"].endswith("/admin/"))
         self.assertEqual(self.client.get("/admin/").status_code, 200)
         self.assertEqual(self.client.get("/account/student").status_code, 403)
+
+    def test_one_time_admin_credential_reset_uses_environment_once(self):
+        with patch.dict(
+            os.environ,
+            {
+                "ADMIN_USERNAME": "test-admin",
+                "ADMIN_PASSWORD": "updated-admin-password",
+                "RESET_ADMIN_CREDENTIALS_ONCE": "true",
+            },
+        ):
+            with self.app.app_context():
+                initialize_admin_account(self.app)
+
+            response = self.client.post(
+                "/account/login",
+                data={"username": "test-admin", "password": "updated-admin-password"},
+            )
+            self.assertEqual(response.status_code, 302)
+
+            with patch.dict(os.environ, {"ADMIN_PASSWORD": "later-password"}):
+                with self.app.app_context():
+                    initialize_admin_account(self.app)
+                self.client.get("/account/logout")
+                old_password_response = self.client.post(
+                    "/account/login",
+                    data={"username": "test-admin", "password": "later-password"},
+                )
+                self.assertEqual(old_password_response.status_code, 200)
 
 
 if __name__ == "__main__":

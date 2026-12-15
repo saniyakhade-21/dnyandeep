@@ -47,7 +47,7 @@ def logout():
         abort(403)
     logout_user()
     flash("तुम्ही लॉगआउट झाला आहात.", "info")
-    return redirect(url_for("auth.portal"))
+    return redirect(url_for("main.home"))
 
 @auth_bp.route("/student-login")
 def student_login():
@@ -132,4 +132,4 @@ def student_logout():
     if not current_user.is_student:
         abort(403)
     logout_user()
-    return redirect(url_for("auth.portal"))
+    return redirect(url_for("main.home"))

@@ -3,6 +3,45 @@
 @media(max-width:800px){.topbar{height:68px}.menu-toggle{display:block}.nav{display:none;position:absolute;top:68px;left:0;right:0;background:#fff;padding:20px;box-shadow:0 15px 25px #0001;flex-direction:column;align-items:stretch;gap:14px}.nav.open{display:flex}.hero{grid-template-columns:1fr;padding-top:55px;padding-bottom:40px}.hero h1{font-size:45px}.hero-art{height:300px}.art-orbit{width:260px;height:260px}.section{padding-top:52px;padding-bottom:52px}.exam-grid{grid-template-columns:repeat(2,1fr)}.feature-grid{grid-template-columns:repeat(2,1fr)}.lecture-grid{grid-template-columns:repeat(2,1fr)}.admin-grid{grid-template-columns:1fr}.admin-hero>.btn{position:static;margin-top:12px}.footer-inner{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.hero h1{font-size:39px}.hero-stats{gap:20px}.hero-art{height:270px}.book-card{width:225px;padding:25px}.floating-note{font-size:12px;padding:10px}.exam-grid,.feature-grid,.lecture-grid{grid-template-columns:1fr}.section-head{align-items:start;gap:10px;flex-direction:column}.section h2,.section-head h2{font-size:29px}.page-hero h1{font-size:37px}.material-row{flex-wrap:wrap}.material-row>div{min-width:65%}.material-row .btn{margin-left:54px}.filter-bar{flex-wrap:wrap}.filter-bar input{max-width:none}.footer-inner{grid-template-columns:1fr}.admin-stats b{font-size:24px}}
 .student-auth-status{min-height:24px;margin-top:14px;color:var(--green);font-weight:600}.student-auth-status.error{color:#9e3434}.student-logout-form{margin-top:18px}
+
+/* Rajlaxmi Career Academy landing header */
+.success-banner{width:min(1160px,90%);margin:22px auto 0;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 16px 42px #173c3018}
+.success-banner img{display:block;width:100%;height:auto}
+.public-section{max-width:1160px;margin:0 auto;padding:55px 0}.public-section-soft{max-width:none;padding:55px max(calc((100% - 1160px)/2),5%);background:#f7f9f6}
+.post-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.public-post-card{border:1px solid #e2e8df;border-radius:14px;background:#fff;overflow:hidden;padding:18px}.public-post-card img{display:block;width:calc(100% + 36px);max-height:260px;object-fit:cover;margin:-18px -18px 14px}.public-post-card h3{margin:10px 0 6px;font-size:20px}.public-post-card p{margin:0;color:var(--muted);line-height:1.55}
+.topbar .nav{gap:12px;font-size:13px}.topbar .brand{white-space:nowrap}.admin-card select{width:100%;padding:11px 13px;border:1px solid #dce4dc;border-radius:8px;font:15px 'Hind Vadodara';background:#fff}
+@media(max-width:800px){.public-section{width:90%;padding:42px 0}.public-section-soft{width:auto;padding:42px 5%}.post-grid{grid-template-columns:1fr}.nav{max-height:calc(100vh - 68px);overflow:auto}}
+.announcement-bar{height:38px;padding:0 max(calc((100% - 1160px)/2),5%);display:flex;align-items:center;gap:18px;background:#20283a;color:#fff;font-size:13px}
+.announcement-bar b{padding:7px 14px;background:#d93a35;color:#fff;text-transform:uppercase}
+.announcement-bar span{color:#dfe5ef}
+.announcement-bar a{margin-left:auto;color:#fff;font-weight:700}
+.brand-logo{width:82px;height:48px;object-fit:cover;border-radius:8px}
+.topbar{height:88px}
+.topbar .brand{font-family:Manrope,sans-serif;font-size:20px;line-height:1.05}
+.topbar .brand small{margin-top:7px;color:#d93a35;text-transform:uppercase;letter-spacing:1.2px}
+.career-hero{background:linear-gradient(90deg,#fff 0 48%,#d9eff4 48% 100%)}
+.career-hero-inner{max-width:1160px;min-height:430px;margin:auto;display:grid;grid-template-columns:1.05fr .95fr;position:relative}
+.career-hero-copy{padding:58px 35px 50px 0}
+.admission-pill{display:inline-block;color:#d93a35;font-weight:800;font-size:13px;text-transform:uppercase}
+.admission-pill b{margin-left:7px;padding:5px 9px;border-radius:4px;background:#d93a35;color:#fff}
+.career-hero h1{margin:16px 0 14px;font-family:Manrope,sans-serif;font-size:54px;line-height:1.04;color:#20283a}
+.career-hero h1 em{color:#d93a35;font-style:normal}
+.career-hero-copy p{max-width:530px;color:#657087;font-size:17px;line-height:1.55}
+.career-actions{display:flex;gap:12px;margin-top:24px}
+.career-actions .btn-primary{background:#d93a35}
+.career-actions .btn-light{border-color:#cad4dd}
+.career-hero-art{min-height:430px;display:grid;place-items:center;align-content:center;overflow:hidden;position:relative;background:linear-gradient(145deg,#edf8fb,#d2eaf0)}
+.phoenix-mark{width:190px;height:190px;margin-bottom:-12px;border-radius:50%;background:#fff;box-shadow:0 18px 45px #5a718b24}
+.phoenix-mark img{width:100%;height:100%}
+.hero-number{font:800 43px Manrope,sans-serif;color:#20283a;letter-spacing:2px}
+.hero-tag{margin-top:-5px;padding:6px 14px;background:#d93a35;color:#fff;font:800 13px Manrope,sans-serif;letter-spacing:3px}
+.career-contact-strip{max-width:1160px;margin:0 auto;min-height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border:1px solid #dfe4e8;border-top:0;background:#fff;font-weight:700}
+.career-contact-strip span:first-child{color:#d93a35}
+.career-contact-strip span:last-child{color:#20283a}
+.quick-programmes{max-width:1160px;margin:24px auto 55px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.quick-card{min-height:96px;padding:18px 22px;display:flex;align-items:center;gap:13px;border-radius:8px;color:#fff;font-family:Manrope,sans-serif;font-size:18px}
+.quick-card span{font-size:29px}.quick-teal{background:#36bfae}.quick-purple{background:#7368e8}.quick-pink{background:#e64d78}
+@media(max-width:800px){.announcement-bar{height:auto;min-height:38px}.announcement-bar span{display:none}.career-hero-inner{grid-template-columns:1fr}.career-hero-copy{padding:45px 5%}.career-hero-art{min-height:330px}.career-hero h1{font-size:43px}.career-contact-strip{margin:0 5%;font-size:13px}.quick-programmes{margin:20px 5% 45px;grid-template-columns:1fr}.topbar{height:76px}.brand-logo{width:70px;height:40px}.topbar .brand{font-size:14px}}
 .nav-logout-form{margin:0}.nav-logout{padding:8px 0;border:0;background:transparent;color:inherit;font:600 15px 'Hind Vadodara';cursor:pointer}.nav-logout:hover{color:var(--green2)}
 .auth-switch{margin:20px 0 0;text-align:center;font-size:14px}.auth-switch a{color:var(--green2);font-weight:700}.auth-switch a:hover{text-decoration:underline}
 .portal-shell{min-height:calc(100vh - 230px);padding:72px 5%;display:grid;place-items:center;background:radial-gradient(circle at 12% 18%,#e8f1e7 0,transparent 35%),linear-gradient(130deg,#f5f8f2,#fbf8ef)}

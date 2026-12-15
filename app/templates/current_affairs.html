@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}दैनिक घडामोडी / Current Affairs | RAJLAXMI CAREER ACADEMY{% endblock %}
+{% block content %}
+<section class="page-hero"><span class="eyebrow">DAILY INFORMATION</span><h1>दैनिक घडामोडी / Current Affairs</h1><p>आजच्या महत्त्वाच्या राष्ट्रीय, राज्यव्यापी आणि परीक्षांशी संबंधित घडामोडी येथे वाचा.</p></section>
+<section class="section">
+  {% if affairs %}
+  <div class="post-grid">
+    {% for item in affairs %}
+    <article class="public-post-card">
+      {% if item.image_filename %}<img src="{{ url_for('main.public_image', filename=item.image_filename) }}" alt="{{ item.title }}">{% endif %}
+      <span class="eyebrow">{{ item.created_at.strftime('%d %b %Y') }}</span>
+      <h3>{{ item.title }}</h3>
+      {% if item.body %}<p>{{ item.body }}</p>{% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">📅 <b>अद्याप दैनिक घडामोडी प्रकाशित नाहीत.</b></div>
+  {% endif %}
+</section>
+{% endblock %}

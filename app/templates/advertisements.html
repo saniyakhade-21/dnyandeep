@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}जाहिराती / Advertisements | RAJLAXMI CAREER ACADEMY{% endblock %}
+{% block content %}
+<section class="page-hero"><span class="eyebrow">ACADEMY ANNOUNCEMENTS</span><h1>जाहिराती / Advertisements</h1><p>नवीन प्रवेश, बॅचेस, कार्यशाळा आणि महत्त्वाच्या कार्यक्रमांची माहिती.</p></section>
+<section class="section">
+  {% if advertisements %}
+  <div class="post-grid">
+    {% for item in advertisements %}
+    <article class="public-post-card">
+      {% if item.image_filename %}<img src="{{ url_for('main.public_image', filename=item.image_filename) }}" alt="{{ item.title }}">{% endif %}
+      <h3>{{ item.title }}</h3>
+      {% if item.body %}<p>{{ item.body }}</p>{% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">📢 <b>अद्याप जाहिराती प्रकाशित नाहीत.</b></div>
+  {% endif %}
+</section>
+{% endblock %}

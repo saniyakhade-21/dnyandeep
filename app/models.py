@@ -62,6 +62,18 @@ class Notice(db.Model):
     body = db.Column(db.Text, default="")
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
+class AdminCredentialReset(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    completed_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+class PublicPost(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    post_type = db.Column(db.String(30), nullable=False)
+    title = db.Column(db.String(180), nullable=False)
+    body = db.Column(db.Text, default="")
+    image_filename = db.Column(db.String(255), nullable=False, default="")
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
 @login_manager.user_loader
 def load_user(user_id):
     if user_id.startswith("student:"):

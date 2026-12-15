@@ -4,7 +4,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from flask_login import current_user, login_required
 from werkzeug.utils import secure_filename
 from .extensions import db
-from .models import Material, Lecture, Notice
+from .models import Material, Lecture, Notice, PublicPost
 
 admin_bp = Blueprint("admin", __name__)
 
@@ -27,8 +27,12 @@ def dashboard():
         material_count=Material.query.count(),
         lecture_count=Lecture.query.count(),
         notice_count=Notice.query.count(),
+        affairs_count=PublicPost.query.filter_by(post_type="affairs").count(),
+        advertisement_count=PublicPost.query.filter_by(post_type="advertisement").count(),
         materials=Material.query.order_by(Material.uploaded_at.desc()).limit(8).all(),
-        lectures=Lecture.query.order_by(Lecture.created_at.desc()).limit(8).all())
+        lectures=Lecture.query.order_by(Lecture.created_at.desc()).limit(8).all(),
+        affairs=PublicPost.query.filter_by(post_type="affairs").order_by(PublicPost.created_at.desc()).limit(8).all(),
+        advertisements=PublicPost.query.filter_by(post_type="advertisement").order_by(PublicPost.created_at.desc()).limit(8).all())
 
 @admin_bp.route("/material", methods=["POST"])
 @admin_required
@@ -71,14 +75,47 @@ def add_notice():
         db.session.commit(); flash("सूचना प्रकाशित झाली.", "success")
     return redirect(url_for("admin.dashboard"))
 
+@admin_bp.route("/public-post", methods=["POST"])
+@admin_required
+def add_public_post():
+    title = request.form.get("title", "").strip()
+    post_type = request.form.get("post_type", "")
+    file = request.files.get("image")
+    if not title or post_type not in {"affairs", "advertisement"}:
+        flash("शीर्षक आणि माहितीचा प्रकार आवश्यक आहे.", "danger")
+        return redirect(url_for("admin.dashboard"))
+
+    image_filename = ""
+    if file and file.filename:
+        if not allowed(file.filename, current_app.config["ALLOWED_IMAGE_EXTENSIONS"]):
+            flash("फक्त JPG, PNG, WEBP किंवा GIF प्रतिमा परवानगीयोग्य आहेत.", "danger")
+            return redirect(url_for("admin.dashboard"))
+        image_filename = f"{uuid.uuid4().hex}_{secure_filename(file.filename)}"
+        file.save(os.path.join(current_app.config["UPLOAD_FOLDER"], "public-images", image_filename))
+
+    db.session.add(PublicPost(
+        post_type=post_type,
+        title=title,
+        body=request.form.get("body", "").strip(),
+        image_filename=image_filename,
+    ))
+    db.session.commit()
+    flash("दैनिक घडामोडी किंवा जाहिरात प्रकाशित झाली.", "success")
+    return redirect(url_for("admin.dashboard"))
+
 @admin_bp.route("/delete/<kind>/<int:item_id>", methods=["POST"])
 @admin_required
 def delete_item(kind, item_id):
-    model = {"material": Material, "lecture": Lecture, "notice": Notice}.get(kind)
+    model = {"material": Material, "lecture": Lecture, "notice": Notice, "affairs": PublicPost, "advertisement": PublicPost}.get(kind)
     if not model: return redirect(url_for("admin.dashboard"))
     item = model.query.get_or_404(item_id)
+    if kind in {"affairs", "advertisement"} and item.post_type not in {kind}:
+        abort(404)
     if kind == "material":
         path = os.path.join(current_app.config["UPLOAD_FOLDER"], "materials", item.filename)
+        if os.path.exists(path): os.remove(path)
+    if kind in {"affairs", "advertisement"} and item.image_filename:
+        path = os.path.join(current_app.config["UPLOAD_FOLDER"], "public-images", item.image_filename)
         if os.path.exists(path): os.remove(path)
     db.session.delete(item); db.session.commit()
     flash("नोंद हटवली.", "info")

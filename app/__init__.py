@@ -1,13 +1,47 @@
 import os
 from flask import Flask
 from .extensions import db, login_manager, csrf
-from .models import User
+from .models import AdminCredentialReset, User
+
+def initialize_admin_account(app):
+    username = os.getenv("ADMIN_USERNAME")
+    password = os.getenv("ADMIN_PASSWORD")
+    reset_requested = os.getenv("RESET_ADMIN_CREDENTIALS_ONCE", "").lower() == "true"
+
+    if reset_requested:
+        if not username or not password:
+            raise RuntimeError(
+                "RESET_ADMIN_CREDENTIALS_ONCE requires ADMIN_USERNAME and ADMIN_PASSWORD."
+            )
+        if db.session.get(AdminCredentialReset, 1) is None:
+            user = User.query.filter_by(username=username).first()
+            if user is None:
+                user = User.query.order_by(User.id).first()
+            if user is None:
+                user = User(username=username)
+                db.session.add(user)
+            else:
+                user.username = username
+            user.set_password(password)
+            db.session.add(AdminCredentialReset(id=1))
+            db.session.commit()
+            app.logger.warning("One-time admin credentials reset completed.")
+        return
+
+    username = username or "admin"
+    password = password or "ChangeMe123!"
+    if not User.query.filter_by(username=username).first():
+        user = User(username=username)
+        user.set_password(password)
+        db.session.add(user)
+        db.session.commit()
 
 def create_app():
     app = Flask(__name__)
     app.config.from_object("config.Config")
     os.makedirs(os.path.join(app.config["UPLOAD_FOLDER"], "materials"), exist_ok=True)
     os.makedirs(os.path.join(app.config["UPLOAD_FOLDER"], "videos"), exist_ok=True)
+    os.makedirs(os.path.join(app.config["UPLOAD_FOLDER"], "public-images"), exist_ok=True)
     db.init_app(app)
     login_manager.init_app(app)
     csrf.init_app(app)
@@ -21,12 +55,5 @@ def create_app():
 
     with app.app_context():
         db.create_all()
-        # First-run admin is configurable; change it immediately after setup.
-        username = os.getenv("ADMIN_USERNAME", "admin")
-        password = os.getenv("ADMIN_PASSWORD", "ChangeMe123!")
-        if not User.query.filter_by(username=username).first():
-            user = User(username=username)
-            user.set_password(password)
-            db.session.add(user)
-            db.session.commit()
+        initialize_admin_account(app)
     return app

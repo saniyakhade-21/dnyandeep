@@ -1,4 +1,4 @@
-# ज्ञानदीप – Marathi Education Website
+# RAJLAXMI CAREER ACADEMY – Marathi Education Website
 
 A responsive, multi-page **website platform** (not a mobile app) with a Flask backend, SQLite database, secure admin login, content uploads, lecture links, live-class announcements and notices.
 
@@ -61,6 +61,8 @@ The repository includes a `render.yaml` Blueprint for a free Render web service.
 The service uses `gunicorn run:app` and SQLite. Render's free service sleeps after 15 minutes without traffic, may take about a minute to wake, and has an ephemeral filesystem. Uploaded materials, the SQLite database, and admin-created content can be lost when the service sleeps, restarts, or redeploys. Use paid persistent storage and PostgreSQL before relying on this site for important content.
 
 The admin account is created on first startup; changing the environment credentials later does not replace an existing account.
+
+To reset the existing admin account once, leave `ADMIN_USERNAME` and `ADMIN_PASSWORD` set to the intended credentials, set `RESET_ADMIN_CREDENTIALS_ONCE` to `true` in the Render service Environment, and deploy. The app updates the saved admin account from those environment values and records that the one-time reset has run. After the deploy is live, remove `RESET_ADMIN_CREDENTIALS_ONCE` or set it to `false`. Do not share the password or delete the database to reset access.
 
 Before public launch, configure domain + HTTPS, backups, privacy policy, terms, copyright permissions for uploaded material, and test uploads on the chosen host.
 

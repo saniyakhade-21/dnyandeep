@@ -2,11 +2,12 @@ from io import BytesIO
 import os
 import tempfile
 import unittest
+from urllib.parse import quote
 from unittest.mock import patch
 
 from app import create_app, initialize_admin_account, migrate_public_post_documents
 from app.extensions import db
-from app.models import Ebook, PublicPost, Student
+from app.models import Ebook, Material, PublicPost, Student
 from sqlalchemy import inspect, text
 
 
@@ -110,6 +111,68 @@ class StudentAuthenticationTests(unittest.TestCase):
         exams = self.client.get("/exams").get_data(as_text=True)
         self.assertIn("सरळसेवा / Saral Seva", exams)
         self.assertIn("पोलीस भरती / Police Bharti", exams)
+
+    def test_study_material_upload_and_exam_pages_are_exam_specific(self):
+        self.client.post(
+            "/account/login",
+            data={"username": "test-admin", "password": "test-admin-password"},
+        )
+        admin_page = self.client.get("/admin/").get_data(as_text=True)
+        self.assertIn('name="exam" required', admin_page)
+        self.assertIn("विशिष्ट परीक्षा निवडा / Select an exam", admin_page)
+
+        for title, exam in (
+            ("Fourth scholarship practice", "इयत्ता ४ थी शिष्यवृत्ती"),
+            ("NMMS practice", "NMMS"),
+        ):
+            response = self.client.post(
+                "/admin/material",
+                data={
+                    "title": title,
+                    "exam": exam,
+                    "description": "Exam-specific notes",
+                    "file": (BytesIO(b"study notes"), f"{title}.txt", "text/plain"),
+                },
+                content_type="multipart/form-data",
+            )
+            self.assertEqual(response.status_code, 302)
+
+        fourth_exam = quote("इयत्ता ४ थी शिष्यवृत्ती")
+        fourth_page = self.client.get(f"/study-material?exam={fourth_exam}").get_data(as_text=True)
+        nmms_page = self.client.get("/study-material?exam=NMMS").get_data(as_text=True)
+        self.assertIn("Fourth scholarship practice", fourth_page)
+        self.assertNotIn("NMMS practice", fourth_page)
+        self.assertIn("NMMS practice", nmms_page)
+        self.assertNotIn("Fourth scholarship practice", nmms_page)
+        self.assertIn("exam=NMMS", self.client.get("/exams").get_data(as_text=True))
+
+        with self.app.app_context():
+            materials = Material.query.order_by(Material.id).all()
+            self.assertEqual(
+                [material.exam for material in materials],
+                ["इयत्ता ४ थी शिष्यवृत्ती", "NMMS"],
+            )
+
+    def test_study_material_upload_rejects_missing_or_unknown_exam(self):
+        self.client.post(
+            "/account/login",
+            data={"username": "test-admin", "password": "test-admin-password"},
+        )
+        for exam in ("", "Not a listed exam"):
+            with self.subTest(exam=exam):
+                response = self.client.post(
+                    "/admin/material",
+                    data={
+                        "title": "Uncategorized material",
+                        "exam": exam,
+                        "file": (BytesIO(b"study notes"), "notes.txt", "text/plain"),
+                    },
+                    content_type="multipart/form-data",
+                    follow_redirects=True,
+                )
+                self.assertIn("विशिष्ट परीक्षा", response.get_data(as_text=True))
+        with self.app.app_context():
+            self.assertEqual(Material.query.count(), 0)
 
     def test_admin_can_upload_ebook_and_public_can_read_it_from_ebook_tab(self):
         self.client.post(

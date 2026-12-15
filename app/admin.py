@@ -5,6 +5,7 @@ from flask_login import current_user, login_required
 from werkzeug.utils import secure_filename
 from urllib.parse import urlsplit
 from .extensions import db
+from .exams import EXAM_OPTIONS
 from .models import Ebook, Material, Lecture, Notice, PublicPost
 
 admin_bp = Blueprint("admin", __name__)
@@ -25,6 +26,7 @@ def admin_required(view):
 @admin_required
 def dashboard():
     return render_template("admin.html",
+        exam_options=EXAM_OPTIONS,
         material_count=Material.query.count(),
         lecture_count=Lecture.query.count(),
         notice_count=Notice.query.count(),
@@ -42,13 +44,16 @@ def dashboard():
 def add_material():
     file = request.files.get("file")
     title = request.form.get("title", "").strip()
-    if not title or not file or not file.filename:
-        flash("शीर्षक आणि फाईल आवश्यक आहे.", "danger"); return redirect(url_for("admin.dashboard"))
+    exam = request.form.get("exam", "").strip()
+    if not title or not exam or not file or not file.filename:
+        flash("शीर्षक, विशिष्ट परीक्षा आणि फाईल आवश्यक आहे.", "danger"); return redirect(url_for("admin.dashboard"))
+    if exam not in EXAM_OPTIONS:
+        flash("कृपया यादीतून योग्य परीक्षा निवडा.", "danger"); return redirect(url_for("admin.dashboard"))
     if not allowed(file.filename, current_app.config["ALLOWED_MATERIAL_EXTENSIONS"]):
         flash("या प्रकारची फाईल परवानगीयोग्य नाही.", "danger"); return redirect(url_for("admin.dashboard"))
     name = f"{uuid.uuid4().hex}_{secure_filename(file.filename)}"
     file.save(os.path.join(current_app.config["UPLOAD_FOLDER"], "materials", name))
-    db.session.add(Material(title=title, exam=request.form.get("exam", "सर्व परीक्षा"),
+    db.session.add(Material(title=title, exam=exam,
         description=request.form.get("description", ""), filename=name))
     db.session.commit()
     flash("अभ्यास साहित्य अपलोड झाले.", "success")

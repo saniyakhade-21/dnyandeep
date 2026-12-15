@@ -1,6 +1,7 @@
 import os
-from flask import Blueprint, render_template, send_from_directory, current_app, abort
+from flask import Blueprint, render_template, send_from_directory, current_app, abort, request
 from flask_login import login_required
+from .exams import EXAM_CARDS
 from .models import Ebook, Material, Lecture, Notice, PublicPost
 
 main_bp = Blueprint("main", __name__)
@@ -17,13 +18,14 @@ def home():
 
 @main_bp.route("/exams")
 def exams():
-    return render_template("exams.html")
+    return render_template("exams.html", exam_cards=EXAM_CARDS)
 
 @main_bp.route("/study-material")
 def study_material():
-    exam = __import__("flask").request.args.get("exam", "")
+    exam = request.args.get("exam", "").strip()
     query = Material.query
-    if exam: query = query.filter(Material.exam == exam)
+    if exam:
+        query = query.filter(Material.exam == exam)
     return render_template("materials.html", materials=query.order_by(Material.uploaded_at.desc()).all(), selected=exam)
 
 @main_bp.route("/ebooks")

@@ -48,7 +48,12 @@
       <span class="eyebrow">STUDY MATERIAL</span>
       <h2>अभ्यास साहित्य / Upload</h2>
       <label>शीर्षक / Title<input name="title" required></label>
-      <label>परीक्षा / Exam<input name="exam" value="सर्व परीक्षा"></label>
+      <label>परीक्षा / Exam
+        <select name="exam" required>
+          <option value="" selected disabled>विशिष्ट परीक्षा निवडा / Select an exam</option>
+          {% for exam in exam_options %}<option value="{{ exam }}">{{ exam }}</option>{% endfor %}
+        </select>
+      </label>
       <label>माहिती / Description<textarea name="description" rows="2"></textarea></label>
       <label>फाईल / File<input type="file" name="file" required></label>
       <button class="btn btn-primary full">साहित्य अपलोड करा</button>

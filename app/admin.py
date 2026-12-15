@@ -3,6 +3,7 @@ from functools import wraps
 from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app, abort
 from flask_login import current_user, login_required
 from werkzeug.utils import secure_filename
+from urllib.parse import urlsplit
 from .extensions import db
 from .models import Material, Lecture, Notice, PublicPost
 
@@ -80,11 +81,29 @@ def add_notice():
 def add_public_post():
     title = request.form.get("title", "").strip()
     post_type = request.form.get("post_type", "")
+    external_url = request.form.get("external_url", "").strip()
     image = request.files.get("image")
     document = request.files.get("document")
     if not title or post_type not in {"affairs", "advertisement"}:
         flash("शीर्षक आणि माहितीचा प्रकार आवश्यक आहे.", "danger")
         return redirect(url_for("admin.dashboard"))
+    if external_url:
+        try:
+            parsed_url = urlsplit(external_url)
+            hostname = parsed_url.hostname
+        except ValueError:
+            parsed_url = None
+            hostname = None
+        if (
+            len(external_url) > 2048
+            or parsed_url is None
+            or parsed_url.scheme.lower() not in {"http", "https"}
+            or not hostname
+            or parsed_url.username is not None
+            or parsed_url.password is not None
+        ):
+            flash("अधिकृत वेबसाइटसाठी योग्य http किंवा https URL द्या.", "danger")
+            return redirect(url_for("admin.dashboard"))
 
     image_filename = ""
     document_filename = ""
@@ -108,6 +127,7 @@ def add_public_post():
         body=request.form.get("body", "").strip(),
         image_filename=image_filename,
         document_filename=document_filename,
+        external_url=external_url,
     ))
     db.session.commit()
     flash("दैनिक घडामोडी किंवा जाहिरात प्रकाशित झाली.", "success")

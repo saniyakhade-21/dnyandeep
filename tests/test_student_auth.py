@@ -122,6 +122,7 @@ class StudentAuthenticationTests(unittest.TestCase):
                 "post_type": "advertisement",
                 "title": "Admission notice",
                 "body": "Details in the attached PDF.",
+                "external_url": "https://example.gov.in/mpsc",
                 "image": (BytesIO(b"image-bytes"), "notice.png", "image/png"),
                 "document": (BytesIO(b"%PDF-1.4 test document"), "notice.pdf", "application/pdf"),
             },
@@ -139,6 +140,8 @@ class StudentAuthenticationTests(unittest.TestCase):
         self.assertIn("post-image-trigger", homepage_html)
         self.assertIn(f"/public-document/{document_filename}", homepage_html)
         self.assertIn(f">{'Admission notice'}</a>", homepage_html)
+        self.assertIn('href="https://example.gov.in/mpsc"', homepage_html)
+        self.assertIn('rel="noopener noreferrer">अधिकृत वेबसाइट', homepage_html)
 
         image_response = self.client.get(f"/public-image/{image_filename}")
         self.assertEqual(image_response.status_code, 200)
@@ -175,6 +178,25 @@ class StudentAuthenticationTests(unittest.TestCase):
         with self.app.app_context():
             self.assertIsNone(PublicPost.query.filter_by(title="Invalid attachment").first())
 
+    def test_public_post_rejects_non_http_official_urls(self):
+        self.client.post(
+            "/account/login",
+            data={"username": "test-admin", "password": "test-admin-password"},
+        )
+        response = self.client.post(
+            "/admin/public-post",
+            data={
+                "post_type": "advertisement",
+                "title": "Unsafe link",
+                "external_url": "javascript:alert(1)",
+            },
+            follow_redirects=True,
+        )
+
+        self.assertIn("योग्य http किंवा https URL", response.get_data(as_text=True))
+        with self.app.app_context():
+            self.assertIsNone(PublicPost.query.filter_by(title="Unsafe link").first())
+
     def test_existing_public_post_table_gets_document_column(self):
         with self.app.app_context():
             db.drop_all()
@@ -198,6 +220,7 @@ class StudentAuthenticationTests(unittest.TestCase):
                 for column in inspect(db.engine).get_columns("public_post")
             }
             self.assertIn("document_filename", columns)
+            self.assertIn("external_url", columns)
 
     def test_admin_login_does_not_fall_through_to_student_access(self):
         response = self.client.post(

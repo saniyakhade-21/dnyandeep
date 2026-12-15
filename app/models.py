@@ -73,6 +73,7 @@ class PublicPost(db.Model):
     body = db.Column(db.Text, default="")
     image_filename = db.Column(db.String(255), nullable=False, default="")
     document_filename = db.Column(db.String(255), nullable=False, default="")
+    external_url = db.Column(db.String(2048), nullable=False, default="")
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 @login_manager.user_loader

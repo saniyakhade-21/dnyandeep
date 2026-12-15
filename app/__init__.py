@@ -47,6 +47,15 @@ def migrate_public_post_documents():
             )
         )
         db.session.commit()
+        columns.add("document_filename")
+    if "external_url" not in columns:
+        db.session.execute(
+            text(
+                "ALTER TABLE public_post "
+                "ADD COLUMN external_url VARCHAR(2048) NOT NULL DEFAULT ''"
+            )
+        )
+        db.session.commit()
 
 def create_app():
     app = Flask(__name__)

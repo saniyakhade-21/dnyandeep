@@ -10,6 +10,7 @@
       {% if item.image_filename %}<button class="post-image-trigger" type="button" data-image-src="{{ url_for('main.public_image', filename=item.image_filename) }}" data-image-alt="{{ item.title }}" aria-label="प्रतिमा मोठी करून पहा / Zoom image"><img src="{{ url_for('main.public_image', filename=item.image_filename) }}" alt="{{ item.title }}"><span>मोठी करून पहा / Zoom</span></button>{% endif %}
       <h3>{% if item.document_filename %}<a href="{{ url_for('main.public_document', filename=item.document_filename) }}" target="_blank" rel="noopener">{{ item.title }}</a>{% elif item.image_filename %}<a href="{{ url_for('main.public_image', filename=item.image_filename) }}" target="_blank" rel="noopener">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</h3>
       {% if item.body %}<p>{{ item.body }}</p>{% endif %}
+      {% if item.external_url %}<a class="post-open-link" href="{{ item.external_url }}" target="_blank" rel="noopener noreferrer">अधिकृत वेबसाइट / Official Website ↗</a>{% endif %}
       {% if item.document_filename %}<a class="post-open-link" href="{{ url_for('main.public_document', filename=item.document_filename) }}" target="_blank" rel="noopener">PDF उघडा / Open PDF ↗</a>{% elif item.image_filename %}<a class="post-open-link" href="{{ url_for('main.public_image', filename=item.image_filename) }}" target="_blank" rel="noopener">प्रतिमा उघडा / Open image ↗</a>{% endif %}
     </article>
     {% endfor %}

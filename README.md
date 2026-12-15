@@ -35,6 +35,7 @@ Open `http://127.0.0.1:5000` in your browser.
 - Successful admin login opens the admin dashboard; invalid credentials do not grant student access.
 - `/admin` lets you publish current affairs and advertisements with an optional official website URL, image and PDF attachment, upload eBooks, add study materials for a specific exam, add lecture links, and create notices. Exam-specific study materials appear only in that exam's library. The published-content section includes delete controls for all uploaded materials, eBooks, lectures, notices, current affairs and advertisements.
 - The navigation’s **ई-बुक / eBooks** tab opens `/ebooks`, where the public can read admin-uploaded PDFs.
+- The navigation’s **संपर्क / Contact** tab displays the academy’s phone, WhatsApp and email details with direct call, message and email links.
 - Add an eBook in Admin with its title, description and PDF. It appears in the eBook library, not as a homepage card.
 - Public-post images open in an image viewer with zoom controls; attached PDFs open inline in a new tab.
 - Content is saved in `gyandeep.db`; uploaded files are saved under `uploads/`.

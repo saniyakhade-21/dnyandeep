@@ -104,13 +104,26 @@ class StudentAuthenticationTests(unittest.TestCase):
         self.assertIn("Admin Login", response.get_data(as_text=True))
 
     def test_general_information_pages_are_public(self):
-        for path in ("/exams", "/study-material", "/lectures", "/notices", "/current-affairs", "/advertisements", "/ebooks"):
+        for path in ("/exams", "/study-material", "/lectures", "/notices", "/current-affairs", "/advertisements", "/ebooks", "/contact"):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 200)
         exams = self.client.get("/exams").get_data(as_text=True)
         self.assertIn("सरळसेवा / Saral Seva", exams)
         self.assertIn("पोलीस भरती / Police Bharti", exams)
+
+    def test_contact_tab_displays_clickable_academy_contact_details(self):
+        response = self.client.get("/contact")
+        self.assertEqual(response.status_code, 200)
+        page = response.get_data(as_text=True)
+        self.assertIn("RAJLAXMI CAREER ACADEMY", page)
+        self.assertIn('href="tel:+919156409868"', page)
+        self.assertIn("9156409868", page)
+        self.assertIn('href="https://wa.me/919657341071"', page)
+        self.assertIn("9657341071", page)
+        self.assertIn('href="mailto:sanapsir2412@gmail.com"', page)
+        self.assertIn("sanapsir2412@gmail.com", page)
+        self.assertIn("संपर्क / Contact", page)
 
     def test_study_material_upload_and_exam_pages_are_exam_specific(self):
         self.client.post(

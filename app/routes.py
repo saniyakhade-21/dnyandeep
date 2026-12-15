@@ -20,6 +20,10 @@ def home():
 def exams():
     return render_template("exams.html", exam_cards=EXAM_CARDS)
 
+@main_bp.route("/contact")
+def contact():
+    return render_template("contact.html")
+
 @main_bp.route("/study-material")
 def study_material():
     exam = request.args.get("exam", "").strip()

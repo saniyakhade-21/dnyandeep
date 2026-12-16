@@ -60,6 +60,19 @@ def migrate_public_post_documents():
 def create_app():
     app = Flask(__name__)
     app.config.from_object("config.Config")
+    if app.config["STORAGE_BACKEND"] not in {"local", "supabase"}:
+        raise RuntimeError("STORAGE_BACKEND must be either 'local' or 'supabase'.")
+    if app.config["STORAGE_BACKEND"] == "supabase" and not all(
+        (
+            app.config["SUPABASE_URL"],
+            app.config["SUPABASE_SERVICE_ROLE_KEY"],
+            app.config["SUPABASE_STORAGE_BUCKET"],
+        )
+    ):
+        raise RuntimeError(
+            "Supabase storage requires SUPABASE_URL, "
+            "SUPABASE_SERVICE_ROLE_KEY, and SUPABASE_STORAGE_BUCKET."
+        )
     os.makedirs(os.path.join(app.config["UPLOAD_FOLDER"], "materials"), exist_ok=True)
     os.makedirs(os.path.join(app.config["UPLOAD_FOLDER"], "ebooks"), exist_ok=True)
     os.makedirs(os.path.join(app.config["UPLOAD_FOLDER"], "videos"), exist_ok=True)

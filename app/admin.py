@@ -1,4 +1,4 @@
-import os, uuid
+import uuid
 from functools import wraps
 from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app, abort
 from flask_login import current_user, login_required
@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 from .extensions import db
 from .exams import EXAM_OPTIONS
 from .models import Ebook, Material, Lecture, Notice, PublicPost
+from .storage import delete_upload, save_upload
 
 admin_bp = Blueprint("admin", __name__)
 
@@ -53,7 +54,7 @@ def add_material():
     if not allowed(file.filename, current_app.config["ALLOWED_MATERIAL_EXTENSIONS"]):
         flash("या प्रकारची फाईल परवानगीयोग्य नाही.", "danger"); return redirect(url_for("admin.dashboard"))
     name = f"{uuid.uuid4().hex}_{secure_filename(file.filename)}"
-    file.save(os.path.join(current_app.config["UPLOAD_FOLDER"], "materials", name))
+    save_upload(file, "materials", name)
     db.session.add(Material(title=title, exam=exam,
         description=request.form.get("description", ""), filename=name))
     db.session.commit()
@@ -74,7 +75,7 @@ def add_ebook():
         return redirect(url_for("admin.dashboard"))
 
     filename = f"{uuid.uuid4().hex}_{secure_filename(file.filename)}"
-    file.save(os.path.join(current_app.config["UPLOAD_FOLDER"], "ebooks", filename))
+    save_upload(file, "ebooks", filename)
     db.session.add(Ebook(title=title, description=description, filename=filename))
     db.session.commit()
     flash("ई-बुक प्रकाशित झाले.", "success")
@@ -144,10 +145,10 @@ def add_public_post():
 
     if image and image.filename:
         image_filename = f"{uuid.uuid4().hex}_{secure_filename(image.filename)}"
-        image.save(os.path.join(current_app.config["UPLOAD_FOLDER"], "public-images", image_filename))
+        save_upload(image, "public-images", image_filename)
     if document and document.filename:
         document_filename = f"{uuid.uuid4().hex}_{secure_filename(document.filename)}"
-        document.save(os.path.join(current_app.config["UPLOAD_FOLDER"], "public-documents", document_filename))
+        save_upload(document, "public-documents", document_filename)
 
     db.session.add(PublicPost(
         post_type=post_type,
@@ -170,17 +171,13 @@ def delete_item(kind, item_id):
     if kind in {"affairs", "advertisement"} and item.post_type not in {kind}:
         abort(404)
     if kind == "material":
-        path = os.path.join(current_app.config["UPLOAD_FOLDER"], "materials", item.filename)
-        if os.path.exists(path): os.remove(path)
+        delete_upload("materials", item.filename)
     if kind == "ebook":
-        path = os.path.join(current_app.config["UPLOAD_FOLDER"], "ebooks", item.filename)
-        if os.path.exists(path): os.remove(path)
+        delete_upload("ebooks", item.filename)
     if kind in {"affairs", "advertisement"} and item.image_filename:
-        path = os.path.join(current_app.config["UPLOAD_FOLDER"], "public-images", item.image_filename)
-        if os.path.exists(path): os.remove(path)
+        delete_upload("public-images", item.image_filename)
     if kind in {"affairs", "advertisement"} and item.document_filename:
-        path = os.path.join(current_app.config["UPLOAD_FOLDER"], "public-documents", item.document_filename)
-        if os.path.exists(path): os.remove(path)
+        delete_upload("public-documents", item.document_filename)
     db.session.delete(item); db.session.commit()
     flash("नोंद हटवली.", "info")
     return redirect(url_for("admin.dashboard"))

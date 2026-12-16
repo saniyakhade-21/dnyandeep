@@ -1,8 +1,8 @@
-import os
-from flask import Blueprint, render_template, send_from_directory, current_app, abort, request
+from flask import Blueprint, render_template, abort, request
 from flask_login import login_required
 from .exams import EXAM_CARDS
 from .models import Ebook, Material, Lecture, Notice, PublicPost
+from .storage import serve_upload
 
 main_bp = Blueprint("main", __name__)
 
@@ -40,11 +40,7 @@ def ebooks():
 @main_bp.route("/ebooks/<int:ebook_id>")
 def open_ebook(ebook_id):
     ebook = Ebook.query.get_or_404(ebook_id)
-    return send_from_directory(
-        os.path.join(current_app.config["UPLOAD_FOLDER"], "ebooks"),
-        ebook.filename,
-        as_attachment=False,
-    )
+    return serve_upload("ebooks", ebook.filename)
 
 @main_bp.route("/lectures")
 def lectures():
@@ -66,18 +62,14 @@ def advertisements():
 
 @main_bp.route("/public-image/<path:filename>")
 def public_image(filename):
-    return send_from_directory(os.path.join(current_app.config["UPLOAD_FOLDER"], "public-images"), filename)
+    return serve_upload("public-images", filename)
 
 @main_bp.route("/public-document/<path:filename>")
 def public_document(filename):
-    return send_from_directory(
-        os.path.join(current_app.config["UPLOAD_FOLDER"], "public-documents"),
-        filename,
-        as_attachment=False,
-    )
+    return serve_upload("public-documents", filename)
 
 @main_bp.route("/download/<int:material_id>")
 @login_required
 def download_material(material_id):
     item = Material.query.get_or_404(material_id)
-    return send_from_directory(current_app.config["UPLOAD_FOLDER"] + "/materials", item.filename, as_attachment=True)
+    return serve_upload("materials", item.filename, as_attachment=True)

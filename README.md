@@ -38,7 +38,7 @@ Open `http://127.0.0.1:5000` in your browser.
 - The navigation’s **संपर्क / Contact** tab displays the academy’s phone, WhatsApp and email details with direct call, message and email links.
 - Add an eBook in Admin with its title, description and PDF. It appears in the eBook library, not as a homepage card.
 - Public-post images open in an image viewer with zoom controls; attached PDFs open inline in a new tab.
-- Content is saved in `gyandeep.db`; uploaded files are saved under `uploads/`.
+- For local development, content is saved in `gyandeep.db` and files in `uploads/`. The Render Blueprint uses Supabase for durable database and file storage.
 - The existing database is upgraded automatically to add the public-post PDF filename field.
 
 ## 4. Live classes and recorded lectures
@@ -61,10 +61,18 @@ For private paid courses or protected video, use a proper video provider with si
 - Add rate limiting, email verification, roles, audit logs and cloud object storage before a large public launch.
 - Admin account is provisioned on first start. To change credentials after first start, update the user password in a controlled admin migration/script; changing `.env` alone will not overwrite an existing account.
 
-## 6. Deploy free with Render
-The repository includes a `render.yaml` Blueprint for a free Render web service. In the Render Dashboard, create a new Blueprint and select this GitHub repository. During setup, provide a unique `ADMIN_USERNAME` and strong `ADMIN_PASSWORD`; Render generates `SECRET_KEY`.
+## 6. Deploy free with Render and durable content
+The repository includes a `render.yaml` Blueprint for a free Render web service. In the Render Dashboard, create a new Blueprint and select this GitHub repository. Render generates `SECRET_KEY`; provide a unique `ADMIN_USERNAME` and strong `ADMIN_PASSWORD`.
 
-The service uses `gunicorn run:app` and SQLite. Render's free service sleeps after 15 minutes without traffic, may take about a minute to wake, and has an ephemeral filesystem. Uploaded materials, the SQLite database, and admin-created content can be lost when the service sleeps, restarts, or redeploys. Use paid persistent storage and PostgreSQL before relying on this site for important content.
+Render's free service has an ephemeral filesystem, so this app is configured to keep its database and uploaded files in Supabase instead. Before the first deploy:
+1. Create a Supabase project and copy its PostgreSQL connection string from **Project Settings → Database**. Use the **Session pooler** connection string and set it as Render's `DATABASE_URL`.
+2. In Supabase Storage, create a **private** bucket named `admin-content`.
+3. In Supabase project settings, copy the project URL to Render's `SUPABASE_URL`, and copy the `service_role` key to `SUPABASE_SERVICE_ROLE_KEY`. Keep the service-role key secret; add it only as a Render environment secret, never in source control or browser code.
+4. Confirm Render has `STORAGE_BACKEND=supabase` and `SUPABASE_STORAGE_BUCKET=admin-content`, then deploy.
+
+The app stores content records in the configured PostgreSQL database and uploaded files in the private Supabase bucket. Signed download links expire after one hour and are regenerated when a file is opened. Existing SQLite records and files are not copied automatically; import any content you still have before switching the app to the new database and storage. Content already lost from Render's temporary filesystem cannot be recovered by this change.
+
+Free service tiers have usage limits and may pause or suspend projects. Keep independent backups of the database and uploaded files for important content; no hosted service can guarantee data remains available forever without backups and account maintenance.
 
 The admin account is created on first startup; changing the environment credentials later does not replace an existing account.
 

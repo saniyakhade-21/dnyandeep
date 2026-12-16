@@ -6,8 +6,6 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn run:app
     healthCheckPath: /
-    domains:
-      - rajlaxmi-career.academy.com
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.8

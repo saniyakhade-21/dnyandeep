@@ -70,6 +70,8 @@ Render's free service has an ephemeral filesystem, so this app is configured to 
 3. In Supabase project settings, copy the project URL to Render's `SUPABASE_URL`, and copy the `service_role` key to `SUPABASE_SERVICE_ROLE_KEY`. Keep the service-role key secret; add it only as a Render environment secret, never in source control or browser code.
 4. Confirm Render has `STORAGE_BACKEND=supabase` and `SUPABASE_STORAGE_BUCKET=admin-content`, then deploy.
 
+The Blueprint also attaches `rajlaxmi-career.academy.com` to this service. In your DNS provider, create a CNAME record with name `rajlaxmi-career` and target `gyandeep-education.onrender.com`. If using Cloudflare, set the record to **DNS only** while Render verifies the domain, then verify it in the Render Dashboard. Do not remove unrelated DNS records; Cloudflare DNS is free, but domain registration and renewal are separate.
+
 The app stores content records in the configured PostgreSQL database and uploaded files in the private Supabase bucket. Signed download links expire after one hour and are regenerated when a file is opened. Existing SQLite records and files are not copied automatically; import any content you still have before switching the app to the new database and storage. Content already lost from Render's temporary filesystem cannot be recovered by this change.
 
 Free service tiers have usage limits and may pause or suspend projects. Keep independent backups of the database and uploaded files for important content; no hosted service can guarantee data remains available forever without backups and account maintenance.
@@ -83,7 +85,7 @@ Before public launch, configure domain + HTTPS, backups, privacy policy, terms, 
 ## 7. Configure Firebase student login
 Student self-registration uses Firebase Authentication with Email/Password and Google providers. In Firebase project `dnyandeep-e7da0`:
 1. Enable Email/Password and Google under Authentication → Sign-in method.
-2. Add `gyandeep-education.onrender.com` under Authentication → Settings → Authorized domains.
+2. Add `gyandeep-education.onrender.com` and `rajlaxmi-career.academy.com` under Authentication → Settings → Authorized domains.
 3. Register a Web App and add its `FIREBASE_API_KEY` and `FIREBASE_APP_ID` to the Render service environment. `FIREBASE_PROJECT_ID` and `FIREBASE_AUTH_DOMAIN` are already set by the Render Blueprint.
 4. Create a Firebase service-account key and set its complete JSON as the Render secret `FIREBASE_SERVICE_ACCOUNT_JSON`. Never commit this key or send it in chat.
 

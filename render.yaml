@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: gyandeep-education
+    name: rajlaxmi-career-academy
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt

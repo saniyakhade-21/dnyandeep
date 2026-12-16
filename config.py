@@ -1,15 +1,20 @@
 import os
 from pathlib import Path
+
 BASE_DIR = Path(__file__).resolve().parent
+
+
+def _normalize_database_url(database_url):
+    for prefix in ("postgres://", "postgresql://"):
+        if database_url.startswith(prefix):
+            return "postgresql+psycopg2://" + database_url[len(prefix):]
+    return database_url
+
 
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "change-this-secret-before-deployment")
     database_url = os.getenv("DATABASE_URL", f"sqlite:///{BASE_DIR / 'gyandeep.db'}")
-    SQLALCHEMY_DATABASE_URI = (
-        database_url.replace("postgres://", "postgresql://", 1)
-        if database_url.startswith("postgres://")
-        else database_url
-    )
+    SQLALCHEMY_DATABASE_URI = _normalize_database_url(database_url)
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     MAX_CONTENT_LENGTH = 500 * 1024 * 1024  # 500 MB upload cap; tune for your hosting
     UPLOAD_FOLDER = os.getenv("UPLOAD_FOLDER", str(BASE_DIR / "uploads"))

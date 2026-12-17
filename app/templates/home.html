@@ -168,6 +168,8 @@
              aria-label="Motivational slideshow"
              aria-roledescription="carousel">
 
+        <!-- SLIDE 1 -->
+
         <figure class="promo-slide is-active"
                 data-promo-slide
                 aria-hidden="false">
@@ -178,6 +180,8 @@
                 loading="eager">
         </figure>
 
+
+        <!-- SLIDE 2 -->
 
         <figure class="promo-slide"
                 data-promo-slide
@@ -190,11 +194,29 @@
         </figure>
 
 
+        <!-- SLIDE 3: NEW IMAGE -->
+
+        <figure class="promo-slide"
+                data-promo-slide
+                aria-hidden="true">
+
+            <img
+                src="{{ url_for('static', filename='images/file_0000000057e8821199030a967d0fa5f8.png') }}"
+                alt="Motivational message"
+                loading="lazy">
+        </figure>
+
+
+        <!-- PREVIOUS BUTTON -->
+
         <button class="promo-arrow promo-prev"
                 type="button"
                 aria-label="Previous slide">
             &lsaquo;
         </button>
+
+
+        <!-- NEXT BUTTON -->
 
         <button class="promo-arrow promo-next"
                 type="button"
@@ -203,9 +225,12 @@
         </button>
 
 
+        <!-- SLIDESHOW DOTS AND PAUSE BUTTON -->
+
         <div class="promo-toolbar">
 
             <div class="promo-pagination">
+
                 <button class="promo-dot is-active"
                         type="button"
                         aria-label="Show slide 1">
@@ -215,6 +240,12 @@
                         type="button"
                         aria-label="Show slide 2">
                 </button>
+
+                <button class="promo-dot"
+                        type="button"
+                        aria-label="Show slide 3">
+                </button>
+
             </div>
 
             <button class="promo-toggle"
@@ -236,6 +267,7 @@
 <section class="public-section">
 
     <div class="section-head">
+
         <div>
             <span class="eyebrow">TODAY'S INFORMATION</span>
             <h2>दैनिक घडामोडी / Daily Current Affairs</h2>
@@ -245,6 +277,7 @@
            href="{{ url_for('main.current_affairs') }}">
             सर्व घडामोडी / View All →
         </a>
+
     </div>
 
 

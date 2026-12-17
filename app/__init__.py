@@ -68,6 +68,7 @@ def migrate_student_phone_auth():
                     "uid VARCHAR(128) NOT NULL PRIMARY KEY, "
                     "email VARCHAR(254), "
                     "phone_number VARCHAR(20), "
+                    "password_hash VARCHAR(255), "
                     "display_name VARCHAR(160) NOT NULL DEFAULT '', "
                     "created_at DATETIME, "
                     "last_login_at DATETIME, "
@@ -80,9 +81,10 @@ def migrate_student_phone_auth():
             db.session.execute(
                 text(
                     "INSERT INTO student_new "
-                    "(uid, email, phone_number, display_name, created_at, last_login_at) "
+                    "(uid, email, phone_number, password_hash, display_name, created_at, last_login_at) "
                     "SELECT uid, email, "
                     f"{old_phone_column}, "
+                    "NULL, "
                     "display_name, created_at, last_login_at FROM student"
                 )
             )
@@ -95,15 +97,24 @@ def migrate_student_phone_auth():
                 db.session.execute(
                     text("ALTER TABLE student ADD COLUMN phone_number VARCHAR(20)")
                 )
+            if "password_hash" not in columns:
+                db.session.execute(
+                    text("ALTER TABLE student ADD COLUMN password_hash VARCHAR(255)")
+                )
             db.session.commit()
         else:
             raise RuntimeError(
                 f"Student phone authentication migration is unsupported for {db.engine.dialect.name}."
             )
-    elif "phone_number" not in columns:
-        db.session.execute(
-            text("ALTER TABLE student ADD COLUMN phone_number VARCHAR(20)")
-        )
+    else:
+        if "phone_number" not in columns:
+            db.session.execute(
+                text("ALTER TABLE student ADD COLUMN phone_number VARCHAR(20)")
+            )
+        if "password_hash" not in columns:
+            db.session.execute(
+                text("ALTER TABLE student ADD COLUMN password_hash VARCHAR(255)")
+            )
         db.session.commit()
 
     db.session.execute(

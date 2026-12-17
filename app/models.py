@@ -24,6 +24,7 @@ class Student(UserMixin, db.Model):
     uid = db.Column(db.String(128), primary_key=True)
     email = db.Column(db.String(254), unique=True, nullable=True)
     phone_number = db.Column(db.String(20), nullable=True)
+    password_hash = db.Column(db.String(255), nullable=True)
     display_name = db.Column(db.String(160), nullable=False, default="")
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     last_login_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -41,6 +42,12 @@ class Student(UserMixin, db.Model):
 
     def get_id(self):
         return f"student:{self.uid}"
+
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        return bool(self.password_hash) and check_password_hash(self.password_hash, password)
 
 class Material(db.Model):
     id = db.Column(db.Integer, primary_key=True)

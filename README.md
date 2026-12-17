@@ -82,16 +82,16 @@ To reset the existing admin account once, leave `ADMIN_USERNAME` and `ADMIN_PASS
 
 Before public launch, configure domain + HTTPS, backups, privacy policy, terms, copyright permissions for uploaded material, and test uploads on the chosen host.
 
-## 7. Configure Firebase student login
-Student self-registration uses Firebase Authentication with Email/Password, Google and phone OTP providers. In Firebase project `dnyandeep-e7da0`:
-1. Enable Email/Password, Google and Phone under Authentication → Sign-in method. Configure the SMS region policy and ensure the project can send verification SMS.
+## 7. Student login
+Student phone-and-password accounts are created by the Flask server and do not send SMS or require Firebase billing. Phone numbers are not verified in this mode, so a student can register a number they do not own; do not use the submitted number as proof of identity. Passwords are stored as hashes, not plaintext. Password reset is not available for these accounts. Existing Firebase email/password and Google login remain optional. To keep those options, configure Firebase project `dnyandeep-e7da0`:
+1. To retain email/password or Google login, enable those providers under Authentication → Sign-in method.
 2. Add `gyandeep-education.onrender.com` and `rajlaxmi-career.academy.com` under Authentication → Settings → Authorized domains.
 3. Register a Web App and add its `FIREBASE_API_KEY` and `FIREBASE_APP_ID` to the Render service environment. `FIREBASE_PROJECT_ID` and `FIREBASE_AUTH_DOMAIN` are already set by the Render Blueprint.
 4. Create a Firebase service-account key and set its complete JSON as the Render secret `FIREBASE_SERVICE_ACCOUNT_JSON`. Never commit this key or send it in chat.
 
-Email/password students must verify their email before they can access the student portal. Phone students enter their number in international format (for example, `+919876543210`), complete Firebase's reCAPTCHA challenge, and verify the SMS OTP. Students sign in at `/account/student-login`; successful student login opens the student dashboard, and this account is separate from the admin login. All learning pages require an authenticated student or admin. Firebase ID tokens are verified by the Flask server, and student sessions are not allowed to use admin tools. Existing student records are migrated to support phone-only accounts.
+Firebase email/password students must verify their email before they can access the student portal. Phone-and-password students enter their number in international format (for example, `+919876543210`) and create a password of at least eight characters. Students sign in at `/account/student-login`; successful student login opens the student dashboard, and this account is separate from the admin login. All learning pages require an authenticated student or admin. Firebase ID tokens are verified by the Flask server, and student sessions are not allowed to use admin tools. Existing student records are migrated to support phone-and-password accounts. A phone number already present on a Firebase student account cannot be claimed through password registration.
 
 ## 8. Current scope / next development phase
-Included: authenticated multi-page website, role-based sign-in portal, responsive navigation, exam directory, study-material library, file uploads, lecture/stream URL publishing, notices, admin login and delete controls, Firebase student registration/login with phone OTP, and student/admin landing pages.
+Included: authenticated multi-page website, role-based sign-in portal, responsive navigation, exam directory, study-material library, file uploads, lecture/stream URL publishing, notices, admin login and delete controls, student phone/password login, optional Firebase email/Google login, and student/admin landing pages.
 
 Not yet included: student-specific progress dashboards, online exam engine/scoring, payment gateway, push notifications, direct live video hosting, analytics, multi-role admin, and in-browser video upload/stream transcoding. These need a separate implementation and hosting/provider choices.

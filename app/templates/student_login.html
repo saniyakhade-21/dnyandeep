@@ -12,6 +12,15 @@
         <label>पासवर्ड<input id="student-password" type="password" autocomplete="current-password" minlength="8" required></label>
         <button class="btn btn-primary full" type="submit">ईमेलने लॉगिन करा</button>
       </form>
+      <form id="student-phone-form">
+        <label>मोबाईल नंबर (देश कोडसह)<input id="student-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+919876543210" pattern="\+[1-9][0-9]{1,14}" required></label>
+        <div id="student-recaptcha"></div>
+        <button class="btn btn-outline full" id="student-send-otp" type="submit">मोबाईलवर OTP पाठवा</button>
+        <div id="student-otp-entry" hidden>
+          <label>६ अंकी OTP<input id="student-otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+          <button class="btn btn-primary full" id="student-verify-otp" type="button">OTP पडताळून लॉगिन करा</button>
+        </div>
+      </form>
       <button class="btn btn-outline full" id="student-register" type="button">नवीन विद्यार्थी खाते तयार करा</button>
       <button class="btn btn-outline full" id="student-google" type="button">Google ने पुढे जा</button>
       <input id="student-csrf-token" type="hidden" value="{{ csrf_token() }}">
@@ -19,7 +28,7 @@
       <script id="firebase-web-config" type="application/json">{{ firebase_config|tojson }}</script>
       <script type="module" src="{{ url_for('static', filename='js/student-auth.js') }}"></script>
     {% else %}
-      <div class="flash danger" role="alert">विद्यार्थी लॉगिन सुरू करण्यासाठी Firebase Web App config आणि server-side verification secret Render मध्ये सेट करणे आवश्यक आहे.</div>
+      <div class="flash danger" role="alert">विद्यार्थी लॉगिन सुरू करण्यासाठी Firebase Web App config आणि server-side verification secret Render मध्ये सेट करणे आवश्यक आहे. Firebase Authentication मध्ये Email/Password, Google आणि Phone sign-in सुरू करा.</div>
     {% endif %}
     <p class="auth-switch"><a href="{{ url_for('auth.portal') }}">प्रवेश पर्यायांकडे परत जा</a> · <a href="{{ url_for('auth.login') }}">Admin Login</a></p>
   </div>

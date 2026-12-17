@@ -5,7 +5,12 @@ import unittest
 from urllib.parse import quote
 from unittest.mock import patch
 
-from app import create_app, initialize_admin_account, migrate_public_post_documents
+from app import (
+    create_app,
+    initialize_admin_account,
+    migrate_public_post_documents,
+    migrate_student_phone_auth,
+)
 from app.extensions import db
 from app.models import Ebook, Lecture, Material, Notice, PublicPost, Student
 from sqlalchemy import inspect, text
@@ -77,6 +82,81 @@ class StudentAuthenticationTests(unittest.TestCase):
         with self.app.app_context():
             self.assertIsNone(db.session.get(Student, "unverified-student"))
 
+    def test_phone_verified_student_can_sign_in_without_an_email(self):
+        claims = {
+            "uid": "firebase-phone-student",
+            "phone_number": "+919876543210",
+            "firebase": {"sign_in_provider": "phone"},
+            "name": "Phone Student",
+        }
+        with patch("app.auth.verify_firebase_id_token", return_value=claims):
+            response = self.client.post(
+                "/account/student-session",
+                json={"id_token": "phone-verified-token"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.get("/account/student").status_code, 200)
+        self.assertIn(
+            "+919876543210",
+            self.client.get("/account/student").get_data(as_text=True),
+        )
+        with self.app.app_context():
+            student = db.session.get(Student, "firebase-phone-student")
+            self.assertIsNone(student.email)
+            self.assertEqual(student.phone_number, "+919876543210")
+
+    def test_phone_sign_in_requires_a_valid_verified_number(self):
+        claims = {
+            "uid": "invalid-phone-student",
+            "phone_number": "not-a-phone-number",
+            "firebase": {"sign_in_provider": "phone"},
+        }
+        with patch("app.auth.verify_firebase_id_token", return_value=claims):
+            response = self.client.post(
+                "/account/student-session",
+                json={"id_token": "phone-token"},
+            )
+
+        self.assertEqual(response.status_code, 401)
+        with self.app.app_context():
+            self.assertIsNone(db.session.get(Student, "invalid-phone-student"))
+
+    def test_existing_student_table_migrates_to_optional_email_and_phone(self):
+        with self.app.app_context():
+            db.session.execute(text("DROP TABLE student"))
+            db.session.execute(
+                text(
+                    "CREATE TABLE student ("
+                    "uid VARCHAR(128) NOT NULL PRIMARY KEY, "
+                    "email VARCHAR(254) NOT NULL UNIQUE, "
+                    "display_name VARCHAR(160) NOT NULL, "
+                    "created_at DATETIME, "
+                    "last_login_at DATETIME)"
+                )
+            )
+            db.session.execute(
+                text(
+                    "INSERT INTO student "
+                    "(uid, email, display_name) "
+                    "VALUES ('legacy-student', 'legacy@example.com', 'Legacy Student')"
+                )
+            )
+            db.session.commit()
+
+            migrate_student_phone_auth()
+
+            legacy_student = db.session.get(Student, "legacy-student")
+            self.assertEqual(legacy_student.email, "legacy@example.com")
+            phone_student = Student(
+                uid="new-phone-student",
+                email=None,
+                phone_number="+919876543210",
+            )
+            db.session.add(phone_student)
+            db.session.commit()
+            self.assertEqual(phone_student.phone_number, "+919876543210")
+
     def test_missing_firebase_service_account_returns_setup_error(self):
         self.app.config["FIREBASE_SERVICE_ACCOUNT_JSON"] = ""
 
@@ -93,6 +173,21 @@ class StudentAuthenticationTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("Firebase Web App config", response.get_data(as_text=True))
+
+    def test_student_login_page_shows_phone_otp_when_firebase_is_configured(self):
+        self.app.config.update(
+            FIREBASE_API_KEY="test-api-key",
+            FIREBASE_APP_ID="test-app-id",
+            FIREBASE_SERVICE_ACCOUNT_JSON="configured",
+        )
+
+        response = self.client.get("/account/student-login")
+
+        self.assertEqual(response.status_code, 200)
+        page = response.get_data(as_text=True)
+        self.assertIn('id="student-phone-form"', page)
+        self.assertIn('id="student-recaptcha"', page)
+        self.assertIn('id="student-verify-otp"', page)
 
     def test_anonymous_visitors_start_at_the_role_selection_portal(self):
         response = self.client.get("/")

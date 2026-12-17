@@ -1,3 +1,5 @@
+import re
+
 from flask import Blueprint, current_app, jsonify, render_template, request, redirect, url_for, flash, abort, session
 from flask_login import current_user, login_user, logout_user, login_required
 from firebase_admin import auth as firebase_admin_auth
@@ -93,21 +95,34 @@ def student_session():
         if isinstance(firebase_claims, dict)
         else None
     )
-    if provider not in {"password", "google.com"}:
+    if provider not in {"password", "google.com", "phone"}:
         return jsonify(error="This sign-in method is not enabled for students."), 403
-    if claims.get("email_verified") is not True:
+    if provider in {"password", "google.com"} and claims.get("email_verified") is not True:
         return jsonify(error="Please verify your email address before signing in."), 403
 
     uid = claims.get("uid")
     email = claims.get("email")
-    if not isinstance(uid, str) or not uid or not isinstance(email, str) or not email:
+    phone_number = claims.get("phone_number")
+    if not isinstance(uid, str) or not uid:
+        return jsonify(error="Firebase did not return a valid student profile."), 401
+
+    if provider == "phone":
+        if (
+            not isinstance(phone_number, str)
+            or re.fullmatch(r"\+[1-9]\d{1,14}", phone_number) is None
+        ):
+            return jsonify(error="Firebase did not return a valid mobile number."), 401
+    elif not isinstance(email, str) or not email:
         return jsonify(error="Firebase did not return a valid student profile."), 401
 
     student = db.session.get(Student, uid)
     if student is None:
-        student = Student(uid=uid, email=email.strip().lower())
+        student = Student(uid=uid)
         db.session.add(student)
-    student.email = email.strip().lower()
+    if isinstance(email, str) and email:
+        student.email = email.strip().lower()
+    if provider == "phone":
+        student.phone_number = phone_number
     student.display_name = (claims.get("name") or "").strip()[:160]
     db.session.commit()
 

@@ -22,10 +22,14 @@ class User(UserMixin, db.Model):
 
 class Student(UserMixin, db.Model):
     uid = db.Column(db.String(128), primary_key=True)
-    email = db.Column(db.String(254), unique=True, nullable=False)
+    email = db.Column(db.String(254), unique=True, nullable=True)
+    phone_number = db.Column(db.String(20), nullable=True)
     display_name = db.Column(db.String(160), nullable=False, default="")
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     last_login_at = db.Column(db.DateTime, default=datetime.utcnow)
+    __table_args__ = (
+        db.Index("uq_student_phone_number", "phone_number", unique=True),
+    )
 
     @property
     def is_admin(self):

@@ -83,3 +83,168 @@
 @media(max-width:600px){.portal-shell{min-height:calc(100vh - 190px);padding:46px 5%}.portal-grid{grid-template-columns:1fr;gap:15px}.portal-card{padding:25px}.portal-card p{min-height:0}.nav-logout-form{display:block}}
 .topbar{height:auto;padding-bottom:8px}
 @media(max-width:800px){.topbar{height:auto;padding-bottom:8px}}
+
+
+/* =====================================================
+   RAJLAXMI HOMEPAGE: ALIGNED BANNER + SLIDESHOW
+   Add-on overrides for home.html hero layout
+===================================================== */
+
+.home-hero-layout {
+    width: min(1160px, 90%);
+    margin: 22px auto 28px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 16px;
+}
+
+/* Both boxes always share the same dimensions and alignment */
+.home-hero-layout .home-academy-banner,
+.home-hero-layout .home-motivation-slider {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: clamp(190px, 27vw, 320px);
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+    border-radius: 10px;
+    background: var(--cream);
+}
+
+/* Keep the complete academy banner visible */
+.home-hero-layout .home-academy-banner img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: center;
+    margin: 0;
+}
+
+/* Slideshow fills exactly the same box as the banner */
+.home-hero-layout .home-motivation-slider {
+    aspect-ratio: auto;
+    box-shadow: 0 16px 42px #173c3018;
+}
+
+.home-hero-layout .home-motivation-slider .promo-slide {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .45s ease;
+}
+
+.home-hero-layout .home-motivation-slider .promo-slide.is-active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.home-hero-layout .home-motivation-slider .promo-slide img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: center;
+    margin: 0;
+}
+
+/* Slideshow controls */
+.home-hero-layout .home-motivation-slider .promo-arrow {
+    width: 38px;
+    height: 38px;
+    font-size: 27px;
+}
+
+.home-hero-layout .home-motivation-slider .promo-prev {
+    left: 10px;
+}
+
+.home-hero-layout .home-motivation-slider .promo-next {
+    right: 10px;
+}
+
+.home-hero-layout .home-motivation-slider .promo-toolbar {
+    min-height: 44px;
+    padding: 8px 12px;
+}
+
+.home-hero-layout .home-motivation-slider .promo-dot {
+    width: 10px;
+    height: 10px;
+}
+
+/* Tablets: keep both panels aligned side by side */
+@media (min-width: 521px) and (max-width: 900px) {
+    .home-hero-layout {
+        width: 94%;
+        gap: 12px;
+    }
+
+    .home-hero-layout .home-academy-banner,
+    .home-hero-layout .home-motivation-slider {
+        height: clamp(175px, 30vw, 250px);
+    }
+}
+
+/* Phones: stack panels for comfortable viewing */
+@media (max-width: 520px) {
+    .home-hero-layout {
+        width: 92%;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        margin-top: 14px;
+        margin-bottom: 22px;
+    }
+
+    .home-hero-layout .home-academy-banner,
+    .home-hero-layout .home-motivation-slider {
+        height: clamp(190px, 58vw, 250px);
+        border-radius: 9px;
+    }
+
+    .home-hero-layout .home-motivation-slider .promo-arrow {
+        width: 34px;
+        height: 34px;
+        font-size: 24px;
+    }
+
+    .home-hero-layout .home-motivation-slider .promo-prev {
+        left: 7px;
+    }
+
+    .home-hero-layout .home-motivation-slider .promo-next {
+        right: 7px;
+    }
+}
+
+/* Extra-small phones */
+@media (max-width: 360px) {
+    .home-hero-layout {
+        width: 94%;
+        gap: 10px;
+    }
+
+    .home-hero-layout .home-academy-banner,
+    .home-hero-layout .home-motivation-slider {
+        height: 185px;
+    }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    .home-hero-layout .home-motivation-slider .promo-slide {
+        transition: none;
+    }
+}

@@ -57,6 +57,63 @@ def migrate_public_post_documents():
         )
         db.session.commit()
 
+def migrate_student_phone_auth():
+    inspector = inspect(db.engine)
+    columns = {column["name"]: column for column in inspector.get_columns("student")}
+    if not columns["email"]["nullable"]:
+        if db.engine.dialect.name == "sqlite":
+            db.session.execute(
+                text(
+                    "CREATE TABLE student_new ("
+                    "uid VARCHAR(128) NOT NULL PRIMARY KEY, "
+                    "email VARCHAR(254), "
+                    "phone_number VARCHAR(20), "
+                    "display_name VARCHAR(160) NOT NULL DEFAULT '', "
+                    "created_at DATETIME, "
+                    "last_login_at DATETIME, "
+                    "UNIQUE(email))"
+                )
+            )
+            old_phone_column = (
+                "phone_number" if "phone_number" in columns else "NULL"
+            )
+            db.session.execute(
+                text(
+                    "INSERT INTO student_new "
+                    "(uid, email, phone_number, display_name, created_at, last_login_at) "
+                    "SELECT uid, email, "
+                    f"{old_phone_column}, "
+                    "display_name, created_at, last_login_at FROM student"
+                )
+            )
+            db.session.execute(text("DROP TABLE student"))
+            db.session.execute(text("ALTER TABLE student_new RENAME TO student"))
+            db.session.commit()
+        elif db.engine.dialect.name == "postgresql":
+            db.session.execute(text("ALTER TABLE student ALTER COLUMN email DROP NOT NULL"))
+            if "phone_number" not in columns:
+                db.session.execute(
+                    text("ALTER TABLE student ADD COLUMN phone_number VARCHAR(20)")
+                )
+            db.session.commit()
+        else:
+            raise RuntimeError(
+                f"Student phone authentication migration is unsupported for {db.engine.dialect.name}."
+            )
+    elif "phone_number" not in columns:
+        db.session.execute(
+            text("ALTER TABLE student ADD COLUMN phone_number VARCHAR(20)")
+        )
+        db.session.commit()
+
+    db.session.execute(
+        text(
+            "CREATE UNIQUE INDEX IF NOT EXISTS uq_student_phone_number "
+            "ON student (phone_number)"
+        )
+    )
+    db.session.commit()
+
 def create_app():
     app = Flask(__name__)
     app.config.from_object("config.Config")
@@ -92,5 +149,6 @@ def create_app():
     with app.app_context():
         db.create_all()
         migrate_public_post_documents()
+        migrate_student_phone_auth()
         initialize_admin_account(app)
     return app

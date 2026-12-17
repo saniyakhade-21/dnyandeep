@@ -4,7 +4,7 @@
 <section class="page-hero">
   <span class="eyebrow">STUDENT PORTAL</span>
   <h1>नमस्कार{% if student.display_name %}, {{ student.display_name }}{% endif %}!</h1>
-  <p>{{ student.email }}</p>
+  <p>{{ student.email or student.phone_number }}</p>
 </section>
 <section class="section">
   <div class="empty-state">

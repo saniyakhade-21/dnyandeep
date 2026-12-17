@@ -1,12 +1,25 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="promo-slideshow" aria-label="RAJLAXMI CAREER ACADEMY promotional images" aria-roledescription="carousel">
-  <figure class="promo-slide is-active" data-promo-slide role="group" aria-roledescription="slide" aria-label="1 of 2" aria-hidden="false">
-    <img src="{{ url_for('static', filename='images/IMG-20261216-WA0048.jpg') }}" alt="Vishwas Nangare Patil, IPS, with a Marathi message about courage, duty and trusting the path of truth." fetchpriority="high">
+  <figure class="promo-slide is-active" data-promo-slide role="group" aria-roledescription="slide" aria-label="1 of 3" aria-hidden="false">
+    <img src="{{ url_for('static', filename='images/rajlaxmi-success-banner.png') }}" alt="RAJLAXMI CAREER ACADEMY - Learn, Prepare, Excel" fetchpriority="high">
   </figure>
-  <figure class="promo-slide" data-promo-slide role="group" aria-roledescription="slide" aria-label="2 of 2" aria-hidden="true">
+  <figure class="promo-slide" data-promo-slide role="group" aria-roledescription="slide" aria-label="2 of 3" aria-hidden="true">
+    <img src="{{ url_for('static', filename='images/IMG-20261216-WA0048.jpg') }}" alt="Vishwas Nangare Patil, IPS, with a Marathi message about courage, duty and trusting the path of truth." loading="eager">
+  </figure>
+  <figure class="promo-slide" data-promo-slide role="group" aria-roledescription="slide" aria-label="3 of 3" aria-hidden="true">
     <img src="{{ url_for('static', filename='images/file_00000000437c821193b8f1cc8fbcf30b.png') }}" alt="Tukaram Mundhe with a Marathi message about dreaming big and working hard for success." loading="eager">
   </figure>
+  <button class="promo-arrow promo-prev" type="button" data-promo-prev aria-label="Previous slide">&lsaquo;</button>
+  <button class="promo-arrow promo-next" type="button" data-promo-next aria-label="Next slide">&rsaquo;</button>
+  <div class="promo-toolbar">
+    <div class="promo-pagination" aria-label="Choose a slide">
+      <button class="promo-dot is-active" type="button" data-promo-to="0" aria-label="Show slide 1" aria-current="true"></button>
+      <button class="promo-dot" type="button" data-promo-to="1" aria-label="Show slide 2"></button>
+      <button class="promo-dot" type="button" data-promo-to="2" aria-label="Show slide 3"></button>
+    </div>
+    <button class="promo-toggle" type="button" data-promo-toggle aria-label="Pause slideshow">Pause</button>
+  </div>
 </section>
 
 <section class="public-section">

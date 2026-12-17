@@ -3,13 +3,46 @@ document.querySelectorAll('.flash').forEach(el => setTimeout(() => el.classList.
 const promoSlides = document.querySelectorAll('[data-promo-slide]');
 if (promoSlides.length > 1) {
   let activePromoSlide = 0;
-  window.setInterval(() => {
-    promoSlides[activePromoSlide].classList.remove('is-active');
-    promoSlides[activePromoSlide].setAttribute('aria-hidden', 'true');
-    activePromoSlide = (activePromoSlide + 1) % promoSlides.length;
-    promoSlides[activePromoSlide].classList.add('is-active');
-    promoSlides[activePromoSlide].setAttribute('aria-hidden', 'false');
-  }, 4000);
+  const promoDots = document.querySelectorAll('[data-promo-to]');
+  const promoToggle = document.querySelector('[data-promo-toggle]');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let promoTimer;
+  let promoPaused = prefersReducedMotion;
+
+  const showPromoSlide = index => {
+    activePromoSlide = (index + promoSlides.length) % promoSlides.length;
+    promoSlides.forEach((slide, slideIndex) => {
+      const isActive = slideIndex === activePromoSlide;
+      slide.classList.toggle('is-active', isActive);
+      slide.setAttribute('aria-hidden', String(!isActive));
+    });
+    promoDots.forEach((dot, dotIndex) => {
+      const isActive = dotIndex === activePromoSlide;
+      dot.classList.toggle('is-active', isActive);
+      if (isActive) dot.setAttribute('aria-current', 'true');
+      else dot.removeAttribute('aria-current');
+    });
+  };
+
+  const updatePromoTimer = () => {
+    window.clearInterval(promoTimer);
+    if (!promoPaused) {
+      promoTimer = window.setInterval(() => showPromoSlide(activePromoSlide + 1), 4000);
+    }
+    if (promoToggle) {
+      promoToggle.textContent = promoPaused ? 'Play' : 'Pause';
+      promoToggle.setAttribute('aria-label', `${promoPaused ? 'Play' : 'Pause'} slideshow`);
+    }
+  };
+
+  document.querySelector('[data-promo-prev]')?.addEventListener('click', () => showPromoSlide(activePromoSlide - 1));
+  document.querySelector('[data-promo-next]')?.addEventListener('click', () => showPromoSlide(activePromoSlide + 1));
+  promoDots.forEach((dot, index) => dot.addEventListener('click', () => showPromoSlide(index)));
+  promoToggle?.addEventListener('click', () => {
+    promoPaused = !promoPaused;
+    updatePromoTimer();
+  });
+  updatePromoTimer();
 }
 
 const menuToggle = document.querySelector('[data-menu-toggle]');

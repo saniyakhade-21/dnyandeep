@@ -9,6 +9,16 @@
 .promo-slide{position:absolute;inset:0;margin:0;opacity:0;pointer-events:none;transition:opacity .8s ease}
 .promo-slide.is-active{opacity:1;pointer-events:auto}
 .promo-slide img{display:block;width:100%;height:100%;object-fit:contain}
+.promo-arrow,.promo-toggle,.promo-dot{border:0;cursor:pointer}
+.promo-arrow{position:absolute;top:50%;z-index:2;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;transform:translateY(-50%);background:#172a24c9;color:#fff;font-size:32px;line-height:1}
+.promo-arrow:hover,.promo-toggle:hover{background:#155c46}
+.promo-prev{left:14px}.promo-next{right:14px}
+.promo-toolbar{position:absolute;right:0;bottom:0;left:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:14px;padding:12px;background:linear-gradient(transparent,#172a24b8)}
+.promo-pagination{display:flex;align-items:center;gap:9px}
+.promo-dot{width:12px;height:12px;padding:0;border:2px solid #fff;border-radius:50%;background:transparent}
+.promo-dot.is-active{background:#fff}
+.promo-toggle{padding:7px 12px;border-radius:6px;background:#172a24c9;color:#fff;font:600 14px 'Hind Vadodara',sans-serif}
+.promo-arrow:focus-visible,.promo-toggle:focus-visible,.promo-dot:focus-visible{outline:3px solid #e7b95e;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.promo-slide{transition:none}}
 .public-section{max-width:1160px;margin:0 auto;padding:55px 0}.public-section-soft{max-width:none;padding:55px max(calc((100% - 1160px)/2),5%);background:#f7f9f6}
 .post-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.public-post-card{border:1px solid #e2e8df;border-radius:14px;background:#fff;overflow:hidden;padding:18px}.post-image-trigger{display:block;position:relative;width:calc(100% + 36px);padding:0;margin:-18px -18px 14px;border:0;background:#172a24;cursor:zoom-in}.post-image-trigger img{display:block;width:100%;max-height:260px;object-fit:cover}.post-image-trigger span{position:absolute;right:10px;bottom:10px;padding:5px 9px;border-radius:20px;background:#172a24c9;color:#fff;font-size:12px}.public-post-card h3{margin:10px 0 6px;font-size:20px}.public-post-card p{margin:0;color:var(--muted);line-height:1.55}.post-open-link{display:inline-flex;margin-top:14px;padding:8px 12px;border-radius:7px;background:#eef5ed;color:var(--green);font-weight:700}.image-zoom-dialog{width:min(96vw,1200px);max-width:96vw;height:min(92vh,900px);max-height:92vh;padding:0;border:0;border-radius:12px;background:#101411;color:#fff;overflow:hidden}.image-zoom-dialog::backdrop{background:#000c}.image-zoom-toolbar{height:56px;display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:8px 12px}.image-zoom-toolbar button{min-width:42px;padding:8px 12px;border:1px solid #ffffff55;border-radius:6px;background:#26312c;color:#fff;font:600 16px 'Hind Vadodara';cursor:pointer}.image-zoom-toolbar button:last-child{font-size:22px}.image-zoom-viewport{height:calc(100% - 56px);overflow:auto;display:grid;place-items:center}.image-zoom-target{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;transition:transform .15s ease}

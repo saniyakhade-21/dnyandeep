@@ -241,14 +241,17 @@ class StudentAuthenticationTests(unittest.TestCase):
         with self.app.app_context():
             self.assertEqual(Student.query.count(), 0)
 
-    def test_anonymous_visitors_start_at_the_role_selection_portal(self):
+    def test_anonymous_visitors_do_not_see_student_login_entry_points(self):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
-        self.assertIn("RAJLAXMI CAREER ACADEMY", response.get_data(as_text=True))
+        page = response.get_data(as_text=True)
+        self.assertIn("RAJLAXMI CAREER ACADEMY", page)
         self.assertNotIn("सरळसेवा भरती / Saral Seva", response.get_data(as_text=True))
         self.assertNotIn("पोलीस भरती / Police Bharti", response.get_data(as_text=True))
-        self.assertIn("Student Login", response.get_data(as_text=True))
-        self.assertIn("Admin Login", response.get_data(as_text=True))
+        self.assertNotIn("Student Login", page)
+        self.assertNotIn('href="/account/student-login"', page)
+        self.assertNotIn("विद्यार्थी म्हणून पुढे जा", page)
+        self.assertIn("Admin Login", page)
 
     def test_general_information_pages_are_public(self):
         for path in ("/exams", "/study-material", "/lectures", "/notices", "/current-affairs", "/advertisements", "/ebooks", "/contact"):

@@ -55,6 +55,27 @@ if (menuToggle && primaryNavigation) {
   });
 }
 
+document.querySelectorAll('.public-post-card').forEach(card => {
+  const tabs = card.querySelectorAll('[data-resource-tab]');
+  if (!tabs.length) return;
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.resourceTab;
+      tabs.forEach(candidate => {
+        const active = candidate === tab;
+        candidate.classList.toggle('is-active', active);
+        candidate.setAttribute('aria-selected', String(active));
+      });
+      card.querySelectorAll('[data-resource-panel]').forEach(panel => {
+        const active = panel.dataset.resourcePanel === target;
+        panel.classList.toggle('is-active', active);
+        panel.hidden = !active;
+      });
+    });
+  });
+});
+
 const imageDialog = document.querySelector('.image-zoom-dialog');
 if (imageDialog) {
   const image = imageDialog.querySelector('.image-zoom-target');

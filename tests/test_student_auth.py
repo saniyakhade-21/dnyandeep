@@ -480,6 +480,13 @@ class StudentAuthenticationTests(unittest.TestCase):
         self.assertIn(f">{'Admission notice'}</a>", homepage_html)
         self.assertIn('href="https://example.gov.in/mpsc"', homepage_html)
         self.assertIn('rel="noopener noreferrer">अधिकृत वेबसाइट', homepage_html)
+        pdf_preview = (
+            f'<iframe class="public-post-pdf" '
+            f'src="/public-document/{document_filename}"'
+        )
+        self.assertLess(homepage_html.index(pdf_preview), homepage_html.index(
+            'href="https://example.gov.in/mpsc"'
+        ))
 
         image_response = self.client.get(f"/public-image/{image_filename}")
         self.assertEqual(image_response.status_code, 200)
@@ -495,6 +502,48 @@ class StudentAuthenticationTests(unittest.TestCase):
         public_ads_html = self.client.get("/advertisements").get_data(as_text=True)
         self.assertIn(f"/public-document/{document_filename}", public_ads_html)
         self.assertIn("image-zoom-dialog", public_ads_html)
+        pdf_open_link = (
+            f'<a class="post-open-link" href="/public-document/{document_filename}" '
+            'target="_blank" rel="noopener">PDF उघडा / Open PDF ↗</a>'
+        )
+        self.assertLess(
+            public_ads_html.index(pdf_open_link),
+            public_ads_html.index(
+                'class="post-open-link post-website-link" '
+                'href="https://example.gov.in/mpsc"'
+            ),
+        )
+        self.assertLess(public_ads_html.index(pdf_preview), public_ads_html.index(
+            'href="https://example.gov.in/mpsc"'
+        ))
+
+        self.client.post(
+            "/admin/public-post",
+            data={
+                "post_type": "affairs",
+                "title": "Current affairs briefing",
+                "external_url": "https://example.gov.in/current-affairs",
+                "document": (
+                    BytesIO(b"%PDF-1.4 current affairs"),
+                    "current-affairs.pdf",
+                    "application/pdf",
+                ),
+            },
+            content_type="multipart/form-data",
+        )
+        current_affairs_html = self.client.get("/current-affairs").get_data(as_text=True)
+        with self.app.app_context():
+            affairs_post = PublicPost.query.filter_by(
+                title="Current affairs briefing"
+            ).one()
+            affairs_preview = (
+                f'<iframe class="public-post-pdf" '
+                f'src="/public-document/{affairs_post.document_filename}"'
+            )
+        self.assertLess(
+            current_affairs_html.index(affairs_preview),
+            current_affairs_html.index('href="https://example.gov.in/current-affairs"'),
+        )
 
     def test_public_post_rejects_non_pdf_documents(self):
         self.client.post(

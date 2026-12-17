@@ -1,7 +1,12 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="success-banner" aria-label="RAJLAXMI CAREER ACADEMY advertisement">
-  <img src="{{ url_for('static', filename='images/rajlaxmi-success-banner.png') }}" alt="RAJLAXMI CAREER ACADEMY - Learn, Prepare, Excel">
+<section class="promo-slideshow" aria-label="RAJLAXMI CAREER ACADEMY promotional images" aria-roledescription="carousel">
+  <figure class="promo-slide is-active" data-promo-slide role="group" aria-roledescription="slide" aria-label="1 of 2" aria-hidden="false">
+    <img src="{{ url_for('static', filename='images/IMG-20261216-WA0048.jpg') }}" alt="Vishwas Nangare Patil, IPS, with a Marathi message about courage, duty and trusting the path of truth." fetchpriority="high">
+  </figure>
+  <figure class="promo-slide" data-promo-slide role="group" aria-roledescription="slide" aria-label="2 of 2" aria-hidden="true">
+    <img src="{{ url_for('static', filename='images/file_00000000437c821193b8f1cc8fbcf30b.png') }}" alt="Tukaram Mundhe with a Marathi message about dreaming big and working hard for success." loading="eager">
+  </figure>
 </section>
 
 <section class="public-section">

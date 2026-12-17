@@ -1,5 +1,17 @@
 document.querySelectorAll('.flash').forEach(el => setTimeout(() => el.classList.add('fade'), 4500));
 
+const promoSlides = document.querySelectorAll('[data-promo-slide]');
+if (promoSlides.length > 1) {
+  let activePromoSlide = 0;
+  window.setInterval(() => {
+    promoSlides[activePromoSlide].classList.remove('is-active');
+    promoSlides[activePromoSlide].setAttribute('aria-hidden', 'true');
+    activePromoSlide = (activePromoSlide + 1) % promoSlides.length;
+    promoSlides[activePromoSlide].classList.add('is-active');
+    promoSlides[activePromoSlide].setAttribute('aria-hidden', 'false');
+  }, 4000);
+}
+
 const menuToggle = document.querySelector('[data-menu-toggle]');
 const primaryNavigation = document.getElementById('primary-navigation');
 if (menuToggle && primaryNavigation) {

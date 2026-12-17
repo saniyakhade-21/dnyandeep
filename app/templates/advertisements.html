@@ -10,13 +10,27 @@
       {% if item.image_filename %}<button class="post-image-trigger" type="button" data-image-src="{{ url_for('main.public_image', filename=item.image_filename) }}" data-image-alt="{{ item.title }}" aria-label="प्रतिमा मोठी करून पहा / Zoom image"><img src="{{ url_for('main.public_image', filename=item.image_filename) }}" alt="{{ item.title }}"><span>मोठी करून पहा / Zoom</span></button>{% endif %}
       <h3>{% if item.document_filename %}<a href="{{ url_for('main.public_document', filename=item.document_filename) }}" target="_blank" rel="noopener">{{ item.title }}</a>{% elif item.image_filename %}<a href="{{ url_for('main.public_image', filename=item.image_filename) }}" target="_blank" rel="noopener">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</h3>
       {% if item.body %}<p>{{ item.body }}</p>{% endif %}
-      {% if item.document_filename %}
-      <iframe class="public-post-pdf" src="{{ url_for('main.public_document', filename=item.document_filename) }}" title="{{ item.title }} PDF preview" loading="lazy"></iframe>
-      <a class="post-open-link" href="{{ url_for('main.public_document', filename=item.document_filename) }}" target="_blank" rel="noopener">PDF उघडा / Open PDF ↗</a>
+      {% if item.document_filename or item.external_url %}
+      <div class="post-resource-tabs" role="tablist" aria-label="PDF आणि अधिकृत वेबसाइट / PDF and official website">
+        {% if item.document_filename %}<button class="post-resource-tab is-active" type="button" role="tab" id="pdf-tab-{{ item.id }}" data-resource-tab="pdf" aria-controls="pdf-panel-{{ item.id }}" aria-selected="true">PDF</button>{% endif %}
+        {% if item.external_url %}<button class="post-resource-tab{% if not item.document_filename %} is-active{% endif %}" type="button" role="tab" id="website-tab-{{ item.id }}" data-resource-tab="website" aria-controls="website-panel-{{ item.id }}" aria-selected="{{ 'false' if item.document_filename else 'true' }}">अधिकृत वेबसाइट / Official Website</button>{% endif %}
+      </div>
+      <div class="post-resource-panels">
+        {% if item.document_filename %}
+        <div class="post-resource-panel is-active" role="tabpanel" id="pdf-panel-{{ item.id }}" aria-labelledby="pdf-tab-{{ item.id }}" data-resource-panel="pdf">
+          <iframe class="public-post-pdf" src="{{ url_for('main.public_document', filename=item.document_filename) }}" title="{{ item.title }} PDF preview" loading="lazy"></iframe>
+          <a class="post-open-link" href="{{ url_for('main.public_document', filename=item.document_filename) }}" target="_blank" rel="noopener">PDF उघडा / Open PDF ↗</a>
+        </div>
+        {% endif %}
+        {% if item.external_url %}
+        <div class="post-resource-panel{% if not item.document_filename %} is-active{% endif %}" role="tabpanel" id="website-panel-{{ item.id }}" aria-labelledby="website-tab-{{ item.id }}" data-resource-panel="website"{% if item.document_filename %} hidden{% endif %}>
+          <a class="post-open-link post-website-link" href="{{ item.external_url }}" target="_blank" rel="noopener noreferrer">अधिकृत वेबसाइट / Official Website ↗</a>
+        </div>
+        {% endif %}
+      </div>
       {% elif item.image_filename %}
       <a class="post-open-link" href="{{ url_for('main.public_image', filename=item.image_filename) }}" target="_blank" rel="noopener">प्रतिमा उघडा / Open image ↗</a>
       {% endif %}
-      {% if item.external_url %}<a class="post-open-link post-website-link" href="{{ item.external_url }}" target="_blank" rel="noopener noreferrer">अधिकृत वेबसाइट / Official Website ↗</a>{% endif %}
     </article>
     {% endfor %}
   </div>

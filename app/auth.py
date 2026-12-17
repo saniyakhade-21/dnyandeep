@@ -1,4 +1,5 @@
 import re
+from uuid import uuid4
 
 from flask import Blueprint, current_app, jsonify, render_template, request, redirect, url_for, flash, abort, session
 from flask_login import current_user, login_user, logout_user, login_required
@@ -64,6 +65,50 @@ def student_login():
         firebase_config=config,
         firebase_configured=firebase_configured,
     )
+
+@auth_bp.route("/student-phone-password", methods=["POST"])
+def student_phone_password():
+    if current_user.is_authenticated:
+        return redirect(authenticated_landing_url())
+
+    phone_number = request.form.get("phone_number", "").strip()
+    password = request.form.get("password", "")
+    operation = request.form.get("operation")
+    if re.fullmatch(r"\+[1-9]\d{1,14}", phone_number) is None:
+        flash("देश कोडसह योग्य मोबाईल नंबर टाका. उदा. +919876543210.", "danger")
+        return redirect(url_for("auth.student_login"))
+    if not password or len(password) > 128:
+        flash("कृपया पासवर्ड टाका (कमाल १२८ अक्षरे).", "danger")
+        return redirect(url_for("auth.student_login"))
+
+    student = Student.query.filter_by(phone_number=phone_number).first()
+    if operation == "register":
+        if len(password) < 8:
+            flash("पासवर्ड किमान ८ अक्षरांचा असावा.", "danger")
+        elif student is not None:
+            flash(
+                "या मोबाईल नंबरसाठी खाते आधीच आहे. लॉगिन करा किंवा प्रशासकाशी संपर्क साधा.",
+                "danger",
+            )
+        else:
+            student = Student(uid=uuid4().hex, phone_number=phone_number)
+            student.set_password(password)
+            db.session.add(student)
+            db.session.commit()
+            login_user(student, remember=False, fresh=True)
+            session.permanent = True
+            return redirect(url_for("auth.student_dashboard"))
+    elif operation == "login":
+        if student is None or not student.check_password(password):
+            flash("मोबाईल नंबर किंवा पासवर्ड चुकीचा आहे.", "danger")
+        else:
+            login_user(student, remember=False, fresh=True)
+            session.permanent = True
+            return redirect(url_for("auth.student_dashboard"))
+    else:
+        abort(400)
+
+    return redirect(url_for("auth.student_login"))
 
 @auth_bp.route("/student-session", methods=["POST"])
 def student_session():
@@ -138,7 +183,6 @@ def student_dashboard():
     return render_template(
         "student_dashboard.html",
         student=current_user,
-        firebase_config=firebase_web_config(),
     )
 
 @auth_bp.route("/student-logout", methods=["POST"])

@@ -3,9 +3,7 @@ import {
   createUserWithEmailAndPassword,
   getAuth,
   GoogleAuthProvider,
-  RecaptchaVerifier,
   sendEmailVerification,
-  signInWithPhoneNumber,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -15,25 +13,14 @@ const config = JSON.parse(document.querySelector("#firebase-web-config").textCon
 const auth = getAuth(initializeApp(config));
 const emailInput = document.querySelector("#student-email");
 const passwordInput = document.querySelector("#student-password");
-const phoneInput = document.querySelector("#student-phone");
-const otpInput = document.querySelector("#student-otp");
-const otpEntry = document.querySelector("#student-otp-entry");
-otpInput.required = false;
 const status = document.querySelector("#student-auth-status");
 const csrfToken = document.querySelector("#student-csrf-token").value;
-const otpButtons = [
-  document.querySelector("#student-send-otp"),
-  document.querySelector("#student-verify-otp"),
-];
 const buttons = [
   document.querySelector("#student-email-form button"),
-  ...otpButtons,
   document.querySelector("#student-register"),
   document.querySelector("#student-google"),
 ];
 let busy = false;
-let confirmationResult;
-let recaptchaVerifier;
 
 function showStatus(message, isError = false) {
   status.textContent = message;
@@ -49,12 +36,6 @@ function firebaseErrorMessage(error) {
     "auth/too-many-requests": "खूप प्रयत्न झाले आहेत. Firebase ने तात्पुरते थांबवले आहे; काही वेळ थांबून पुन्हा प्रयत्न करा.",
     "auth/weak-password": "कृपया अधिक मजबूत पासवर्ड वापरा.",
     "auth/popup-closed-by-user": "Google लॉगिन पूर्ण झाले नाही. पुन्हा प्रयत्न करा.",
-    "auth/invalid-phone-number": "देश कोडसह योग्य मोबाईल नंबर टाका. उदा. +919876543210.",
-    "auth/missing-phone-number": "मोबाईल नंबर टाका.",
-    "auth/captcha-check-failed": "CAPTCHA पडताळणी अयशस्वी झाली. पुन्हा प्रयत्न करा.",
-    "auth/invalid-verification-code": "OTP चुकीचा आहे. पुन्हा तपासा.",
-    "auth/code-expired": "OTP ची मुदत संपली. नवीन OTP मागवा.",
-    "auth/quota-exceeded": "OTP पाठवण्याची मर्यादा पूर्ण झाली. काही वेळाने पुन्हा प्रयत्न करा.",
   };
   return messages[error.code] || error.message || "लॉगिन पूर्ण होऊ शकले नाही.";
 }
@@ -95,46 +76,10 @@ async function createWebsiteSession(user) {
   window.location.assign(result.redirect_url);
 }
 
-function getRecaptchaVerifier() {
-  if (!recaptchaVerifier) {
-    recaptchaVerifier = new RecaptchaVerifier(auth, "student-recaptcha", {
-      size: "normal",
-      "expired-callback": () => showStatus("CAPTCHA ची मुदत संपली. पुन्हा पडताळणी करा.", true),
-    });
-  }
-  return recaptchaVerifier;
-}
-
 document.querySelector("#student-email-form").addEventListener("submit", (event) => {
   event.preventDefault();
   withBusy(async () => {
     const credential = await signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
-    await createWebsiteSession(credential.user);
-  });
-});
-
-document.querySelector("#student-phone-form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  withBusy(async () => {
-    confirmationResult = await signInWithPhoneNumber(
-      auth,
-      phoneInput.value.trim(),
-      getRecaptchaVerifier(),
-    );
-    otpEntry.hidden = false;
-    otpInput.required = true;
-    otpInput.focus();
-    showStatus("OTP पाठवला आहे. मोबाईलवरील ६ अंकी OTP टाका.");
-  });
-});
-
-document.querySelector("#student-verify-otp").addEventListener("click", () => {
-  withBusy(async () => {
-    if (!confirmationResult) {
-      showStatus("आधी मोबाईलवर OTP मागवा.", true);
-      return;
-    }
-    const credential = await confirmationResult.confirm(otpInput.value.trim());
     await createWebsiteSession(credential.user);
   });
 });

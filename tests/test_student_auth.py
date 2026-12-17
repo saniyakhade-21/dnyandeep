@@ -168,35 +168,90 @@ class StudentAuthenticationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertIn("not configured", response.json["error"].lower())
 
-    def test_student_login_page_explains_missing_firebase_configuration(self):
-        response = self.client.get("/account/student-login")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertIn("Firebase Web App config", response.get_data(as_text=True))
-
-    def test_student_login_page_shows_phone_otp_when_firebase_is_configured(self):
-        self.app.config.update(
-            FIREBASE_API_KEY="test-api-key",
-            FIREBASE_APP_ID="test-app-id",
-            FIREBASE_SERVICE_ACCOUNT_JSON="configured",
-        )
-
+    def test_student_login_page_offers_phone_password_without_firebase(self):
         response = self.client.get("/account/student-login")
 
         self.assertEqual(response.status_code, 200)
         page = response.get_data(as_text=True)
-        self.assertIn('id="student-phone-form"', page)
-        self.assertIn('id="student-recaptcha"', page)
-        self.assertIn('id="student-verify-otp"', page)
+        self.assertIn('action="/account/student-phone-password"', page)
+        self.assertIn('value="login"', page)
+        self.assertIn('value="register"', page)
+        self.assertIn("मोबाईल नंबरची मालकी पडताळली जात नाही", page)
 
-    def test_anonymous_visitors_start_at_the_role_selection_portal(self):
+    def test_phone_password_registration_and_login(self):
+        registration = self.client.post(
+            "/account/student-phone-password",
+            data={
+                "phone_number": "+919876543210",
+                "password": "student-password",
+                "operation": "register",
+            },
+        )
+
+        self.assertEqual(registration.status_code, 302)
+        self.assertEqual(registration.headers["Location"], "/account/student")
+        with self.app.app_context():
+            student = Student.query.filter_by(phone_number="+919876543210").one()
+            self.assertNotEqual(student.password_hash, "student-password")
+            self.assertTrue(student.check_password("student-password"))
+
+        self.client.post("/account/student-logout")
+        login = self.client.post(
+            "/account/student-phone-password",
+            data={
+                "phone_number": "+919876543210",
+                "password": "student-password",
+                "operation": "login",
+            },
+        )
+        self.assertEqual(login.status_code, 302)
+        self.assertEqual(login.headers["Location"], "/account/student")
+        self.assertEqual(self.client.get("/account/student").status_code, 200)
+
+    def test_phone_password_login_rejects_wrong_password(self):
+        with self.app.app_context():
+            student = Student(uid="phone-password-student", phone_number="+919876543210")
+            student.set_password("correct-password")
+            db.session.add(student)
+            db.session.commit()
+
+        response = self.client.post(
+            "/account/student-phone-password",
+            data={
+                "phone_number": "+919876543210",
+                "password": "wrong-password",
+                "operation": "login",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.client.get("/account/student").status_code, 302)
+
+    def test_phone_password_registration_requires_valid_phone_and_strong_password(self):
+        response = self.client.post(
+            "/account/student-phone-password",
+            data={
+                "phone_number": "9876543210",
+                "password": "short",
+                "operation": "register",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        with self.app.app_context():
+            self.assertEqual(Student.query.count(), 0)
+
+    def test_anonymous_visitors_do_not_see_student_login_entry_points(self):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
-        self.assertIn("RAJLAXMI CAREER ACADEMY", response.get_data(as_text=True))
+        page = response.get_data(as_text=True)
+        self.assertIn("RAJLAXMI CAREER ACADEMY", page)
         self.assertNotIn("सरळसेवा भरती / Saral Seva", response.get_data(as_text=True))
         self.assertNotIn("पोलीस भरती / Police Bharti", response.get_data(as_text=True))
-        self.assertIn("Student Login", response.get_data(as_text=True))
-        self.assertIn("Admin Login", response.get_data(as_text=True))
+        self.assertNotIn("Student Login", page)
+        self.assertNotIn('href="/account/student-login"', page)
+        self.assertNotIn("विद्यार्थी म्हणून पुढे जा", page)
+        self.assertIn("Admin Login", page)
 
     def test_general_information_pages_are_public(self):
         for path in ("/exams", "/study-material", "/lectures", "/notices", "/current-affairs", "/advertisements", "/ebooks", "/contact"):

@@ -1,5 +1,4 @@
 from flask import Blueprint, render_template, abort, request
-from flask_login import login_required
 from .exams import EXAM_CARDS
 from .models import Ebook, Material, Lecture, Notice, PublicPost
 from .storage import serve_upload
@@ -69,7 +68,8 @@ def public_document(filename):
     return serve_upload("public-documents", filename)
 
 @main_bp.route("/download/<int:material_id>")
-@login_required
 def download_material(material_id):
+    """Serve free study material to every visitor without requiring an account."""
     item = Material.query.get_or_404(material_id)
-    return serve_upload("materials", item.filename, as_attachment=True)
+    # Inline delivery lets browsers preview PDFs instead of forcing a download.
+    return serve_upload("materials", item.filename)
